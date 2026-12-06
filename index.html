@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Leak · Superstore Field Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap">
+<style>
+@media (max-width:760px){.btn .lg{display:none}.tr .btn{padding:0 11px}}.how p.ab{margin:0;font-size:15px;line-height:1.55;color:var(--b);text-wrap:balance}.how p.ab.src{font-size:13px;color:var(--l)}
+
+h1,#intro{text-wrap:pretty}.chg{text-wrap:balance}.side p{text-wrap:balance}
+:root{color-scheme:dark;--bg:#131219;--h:#f2f3f5;--t:#d1d6df;--b:#c3c9d3;--l:#a3acba;--gain:#5cc49a;--loss:#d2507a;--goal:#f9dca4;--you:#ffc477;--edge:#2a2f3a;--pad:clamp(24px,5.5vw,88px);--f:"Nunito Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--b);font-family:var(--f);overflow:hidden;font-variant-numeric:tabular-nums}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit}
+.hud{position:fixed;z-index:5;pointer-events:none}.hud *{pointer-events:auto}
+.tl{left:var(--pad);top:var(--pad);max-width:min(560px,46vw)}
+.tr{right:var(--pad);top:var(--pad);display:flex;gap:8px;align-items:center}
+.brand{display:flex;flex-wrap:wrap;align-items:center;column-gap:32px;row-gap:32px;margin-bottom:22px;font-size:17px;color:var(--t)}.brand .src{color:var(--l)}
+.brand i{width:30px;height:30px;background:#f2f3f5;display:grid;place-items:center}
+.brand img{width:24px;height:24px}
+.brand b{color:var(--h);font-weight:900}
+.eb{display:none;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--l);margin-bottom:10px}
+.eb span{color:var(--you)}
+h1{margin:0;font-size:clamp(26px,2.7vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;color:var(--h)}
+h1 em{font-style:normal;color:#7d8597}
+.intro{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--b);max-width:52ch}
+.hero{margin-top:18px;display:flex;align-items:flex-end;gap:18px}
+.big{white-space:nowrap;font-size:clamp(44px,4.4vw,68px);line-height:.9;font-weight:900;letter-spacing:-.04em;color:var(--h)}
+.chg{font-size:14px;line-height:1.4;color:var(--b);padding-bottom:6px}
+.chg b{font-weight:800}
+.ar{font-size:12px}
+.btn{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #3a4250;background:#1f2530;color:var(--t);font-size:13px;font-weight:700;cursor:pointer}
+.btn:hover{background:#2a3140}
+.btn[aria-pressed=true]{background:#3a4250;color:var(--h)}
+.dock{width:max-content;margin:0;display:flex;gap:4px;padding:5px;border-radius:6px;background:rgba(20,22,28,.86);border:1px solid var(--edge);backdrop-filter:blur(10px)}
+.dock button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:transparent;color:var(--l);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:8px}
+.dock button small{font-size:11px;color:#6b7383}
+.dock button[aria-current=step]{background:#262c38;color:var(--h)}
+.dock button[aria-current=step] small{color:var(--you)}
+.dock .play{color:var(--goal)}
+@media (min-width:1300px){.brand{min-height:40px;width:max-content;flex-wrap:nowrap;margin-bottom:36px}.dock{margin:-8px 0}body .side{top:calc(var(--pad) + 64px)}}
+@media (min-width:1300px) and (min-height:860px){.brand{margin-bottom:48px}}
+@media (max-width:1479px){.brand .src{display:none}}
+@media (max-width:1299px){.brand>span{flex-basis:100%}}@media (min-width:761px) and (max-width:1299px){body .side{top:calc(var(--pad) + 122px)}}
+.hlb{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--pad) - 4px)}
+.flash{position:fixed;z-index:5;right:var(--pad);top:calc(var(--pad) + 64px);text-align:right;pointer-events:none;opacity:0;transition:opacity .4s;max-width:40ch}
+.flash.on{opacity:1}
+.flash .k{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--goal)}
+.flash .t{font-size:clamp(20px,2vw,28px);font-weight:800;color:var(--h);line-height:1.15;margin-top:4px}
+.labels{position:fixed;inset:0;z-index:4;pointer-events:none}
+.lab{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12px;line-height:1.25;color:var(--l);transition:opacity .3s,color .3s}
+.lab b{display:block;font-size:13px;font-weight:800;color:var(--t)}
+.lab.loss b{color:var(--loss)}.lab.gain b{color:var(--gain)}
+.lab.sel,.lab.sel b{color:var(--you)}
+.lab.selb,.lab.selb b{color:#86a6ff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.cmp>div.rg{gap:8px}
+.lab.dim{opacity:.3}
+.lab.mute,.lab.mute b{color:#5f6573}
+.lab.callout{transform:translate(-50%,-100%);font-size:14px;font-weight:700;color:var(--h);background:rgba(19,18,25,.82);padding:2px 8px}.lab.callout b{display:inline;font-size:15px}.lab.callout.loss b{color:var(--loss)}.lab.callout.gain b{color:var(--gain)}
+.tip{position:fixed;z-index:9;pointer-events:none;max-width:280px;padding:12px 14px;border-radius:4px;background:rgba(16,18,24,.97);border:1px solid #3a4250;font-size:13px;line-height:1.45;color:var(--b);opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.tip b{color:var(--h)}
+.tip .n{font-weight:800}
+.side{position:fixed;z-index:6;right:var(--pad);top:calc(var(--pad) + 56px);width:min(460px,40vw);padding:22px 24px;border-radius:4px;background:rgba(16,18,24,.92);border:1px solid var(--edge);backdrop-filter:blur(12px);display:none;flex-direction:column;gap:16px}
+.side.on{display:flex}
+.side label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:var(--t)}
+.side label span{display:flex;justify-content:space-between}
+.side label span em{font-style:normal;color:var(--you)}
+input[type=range]{width:100%;accent-color:var(--you)}
+.side p{margin:0;font-size:13px;line-height:1.5;color:var(--l)}
+.side .row{display:flex;gap:6px;flex-wrap:wrap}
+.cmp{display:grid;grid-template-columns:auto repeat(3,1fr);gap:1px;background:var(--edge);border:1px solid var(--edge)}
+.cmp>div{background:#1a1c23;padding:8px 12px;font-size:12px;color:var(--l);display:flex;align-items:center}
+.cmp>div.rg{padding:6px}
+.cmp>div.hd{white-space:nowrap}
+.cmp b{font-size:20px;font-weight:900;color:var(--h);white-space:nowrap}
+.cmp b.loss{color:var(--loss)}
+.cmp select{width:auto}
+.how{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(8,8,12,.7);backdrop-filter:blur(4px)}
+.how.on{display:grid}
+.how .pan{width:min(560px,92vw);padding:30px;border-radius:4px;background:#1a1c23;border:1px solid var(--edge);display:flex;flex-direction:column;gap:14px}
+.how h2{margin:0;font-size:26px;font-weight:900;color:var(--h)}
+.how .k{display:grid;grid-template-columns:28px 1fr;gap:12px 14px;align-items:center;font-size:14px;line-height:1.45}
+.how .k i{width:22px;height:22px;display:block}
+.how .k span,.how dd{text-wrap:balance}
+.how dl{margin:0;display:grid;gap:8px;font-size:13px;line-height:1.5}
+.how dt{font-weight:800;color:var(--t)}.how dd{margin:0;color:var(--l)}
+@media (max-width:760px){.brand .src{display:none}.brand{font-size:13px}
+ .tl{max-width:none;right:var(--pad)}
+ .intro{display:none}
+ .dock{width:auto;max-width:100%;overflow-x:auto}
+ .dock button{padding:0 10px}.dock button small{display:none}
+ .side{left:var(--pad);right:var(--pad);width:auto;padding:18px 20px;top:auto;bottom:var(--pad)}
+ .flash{display:none}
+ .lab{font-size:10px}.lab b{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.flash,.tip,.lab{transition:none}}
+.sig{position:fixed;z-index:5;right:var(--pad);bottom:calc(var(--pad) - 4px);display:flex;align-items:center;gap:10px;pointer-events:none;opacity:.9}.sig img{width:30px;height:30px;display:block}.sig div{display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.3;color:var(--l)}.sig b{font-size:12px;font-weight:800;color:var(--h)}
+@media (max-width:760px){.sig{bottom:calc(var(--pad) - 4px)}.sig img{width:24px;height:24px}}
+.hint{position:fixed;z-index:5;left:var(--pad);bottom:calc(var(--pad) - 2px);line-height:1.6;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5c6780;pointer-events:none}
+@media (max-width:1400px){.hint{letter-spacing:.08em}}
+@media (min-width:761px) and (max-height:780px){h1{font-size:clamp(22px,2.4vw,34px)}.big{font-size:clamp(36px,3.8vw,56px)}.intro{font-size:13px;margin-top:8px}.hero{margin-top:10px}.eb{margin-bottom:6px}.tl{max-width:min(620px,52vw)}}
+@media (max-width:760px){.side{padding:14px 16px;gap:12px}.side .note{display:none}.cmp>div{padding:6px 6px}.cmp>div.rg{padding:4px 4px 4px 8px;gap:6px}.dot{width:8px;height:8px}.cmp>div.hd{white-space:normal;text-wrap:balance;font-size:11px}.cmp b{font-size:15px}.cmp select{padding-left:8px;padding-right:22px}}
+@media (max-width:760px){.hint{display:none}.hero{flex-direction:column;align-items:flex-start;gap:4px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Profit flowing through a pipe. Money lost on losing sales drops into the red pools below. What is left fills the green tank on the right."></canvas>
+<div class="labels" id="labels"></div>
+
+<div class="hud tl">
+ <div class="brand"><span><b>Superstore</b> Field Guide<span class="src"> · Sample - Superstore</span></span><nav class="dock" id="dock" aria-label="Chapters"></nav></div>
+<div class="eb" id="eb"></div>
+ <h1 id="h1"></h1>
+ <p class="intro" id="intro"></p>
+ <div class="hero"><div class="big" id="big">$0K</div><div class="chg" id="chg"></div></div>
+</div>
+<div class="hud tr">
+ <button class="btn" id="aboutB" aria-haspopup="dialog">About<span class="lg"> this app</span></button><button class="btn" id="howB" aria-haspopup="dialog">How to read</button>
+</div>
+
+<aside class="side" id="side" aria-label="Controls"></aside>
+<div class="flash" id="flash" aria-live="polite"><div class="k" id="fk"></div><div class="t" id="ft"></div></div>
+<button class="btn hlb" id="hlB" style="display:none">↻ Replay highlights</button>
+<div class="tip" id="tip" role="status"></div>
+
+<div class="how" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div class="pan">
+  <h2 id="aboutT">About this app</h2>
+  <p class="ab">Every sale either adds to Superstore’s profit or takes some away. This app follows the money so you can see where the profit goes.</p>
+  <p class="ab">Discounts are the main reason sales lose money, so the app looks at profit through the lens of discounts: which products lose the most, when a discount starts to cost money, and what Superstore would keep with a lower limit allowed on discounts.</p>
+  <p class="ab">Go through the five pages in order, or jump to the one you need. Hover a pool to see its numbers.</p>
+  <p class="ab src">Built on Tableau’s Sample - Superstore data.</p>
+  <button class="btn" id="aboutX">Close</button>
+</div></div>
+<div class="how" id="how" role="dialog" aria-modal="true" aria-labelledby="howT">
+ <div class="pan">
+  <h2 id="howT">How to read this</h2>
+  <div class="k">
+   <i style="background:#e7e9ed"></i><span>Each white square is about $1,000 of profit.</span>
+   <i style="background:var(--loss)"></i><span>Each red pool is what money-losing sales cost. Taller means a bigger loss.</span>
+   <i style="background:var(--gain)"></i><span>The green tank is the profit Superstore keeps.</span>
+   <i style="border-top:2px dashed var(--goal)"></i><span>The dashed line is what the profitable sales brought in. The gap down to the green is what was lost.</span>
+   <i style="outline:2px solid var(--you);outline-offset:-2px"></i><span>Orange is the pool you clicked. Click it again to clear it.</span>
+   <i style="background:#86a6ff"></i><span>On Regions, orange and blue are the two regions you’re comparing.</span>
+  </div>
+  <dl>
+   <dt>Sale</dt><dd>A sale is a single product on one order, for example, the chairs on a single order.</dd>
+   <dt>Profit margin</dt><dd>How much of each sale is profit. 12% means 12¢ out of every dollar.</dd>
+  </dl>
+  <button class="btn" id="howX">Close</button>
+ </div>
+</div>
+
+<div class="hint" id="hint">Hover a pool for its numbers<br>Click a pool to light it up</div>
+<div class="sig" aria-label="VizSight Analytics. Designed by Chimdi Nwosu"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ2LjUgMzIgNDQyIDQ0MiIgd2lkdGg9IjQ0MiIgaGVpZ2h0PSI0NDIiPjxjaXJjbGUgY3g9IjI2Ny41IiBjeT0iMjUzIiByPSIyMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxOS41Ij48L2NpcmNsZT48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTIxIDE4MEwyMDkgMzMzTDI4OS41IDE4OEMyOTEgMTgwIDI4MS41IDE3NS41IDI3OCAxODNMMjM5IDI1OEwxOTUgMTgwWiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0zMjUgMTgxTDI0NyAzMjFDMjQzLjUgMzI4IDI1MSAzMzIuNSAyNTQgMzI3TDI5NSAyNDlMMzQwIDMyOEw0MTAgMzI4WiI+PC9wYXRoPjwvc3ZnPg==" alt="VizSight Analytics logo"><div><b>VizSight Analytics</b><span>Designed by Chimdi Nwosu</span></div></div>
+<script>
+const DATA={"subs":[["Paper","Office Supplies"],["Furnishings","Furniture"],["Art","Office Supplies"],["Fasteners","Office Supplies"],["Appliances","Office Supplies"],["Binders","Office Supplies"],["Chairs","Furniture"],["Tables","Furniture"],["Envelopes","Office Supplies"],["Bookcases","Furniture"],["Storage","Office Supplies"],["Labels","Office Supplies"],["Phones","Technology"],["Accessories","Technology"],["Supplies","Office Supplies"],["Machines","Technology"],["Copiers","Technology"]],"regs":["West","East","Central","South"],"discs":[0,10,15,20,30,32,40,45,50,60,70,80],"cells":[[0,0,1,16487.83,7853.24,233,0,0],[1,0,0,26702.39,7607.96,249,0,0],[2,0,0,7258.92,2179.97,199,0,0],[1,0,1,18854.28,5518.28,169,0,0],[3,0,1,688.25,271.09,41,0,0],[4,0,1,25311.77,7382.02,84,0,0],[2,0,1,5671.98,1713.35,145,0,0],[5,0,1,15478.56,7250.17,95,0,0],[5,3,1,32632.19,11114.54,161,-1.21,2],[6,0,1,21972.2,5270.91,37,0,0],[7,4,1,10142.32,-1277.16,22,-1298.13,20],[1,1,0,361.76,68.33,1,0,0],[4,3,1,9478.1,1183.2,41,0,0],[2,3,1,2205.66,298.79,82,0,0],[7,0,1,65.51,30.74,3,0,0],[2,9,1,39.96,-23.98,1,-23.98,1],[8,0,0,3830.42,1812.37,54,0,0],[0,3,0,4299.7,1471.12,60,0,0],[9,3,0,336.62,38.09,2,0,0],[6,3,2,710.5,78.14,2,0,0],[5,3,2,1092.41,130.99,2,0,0],[10,3,2,24856.7,-1016.39,123,-1943.68,59],[9,10,1,144.59,-197.6,2,-197.6,2],[6,3,1,39.36,13.78,2,0,0],[1,3,2,15.99,-3,1,-3,1],[11,6,1,79.97,-29.32,1,-29.32,1],[11,10,1,2.95,-2.06,1,-2.06,1],[0,0,0,22422.83,10670.95,326,0,0],[5,10,1,8191.89,-5977.76,147,-5977.76,147],[5,10,2,28.71,-19.43,1,-19.43,1],[1,9,2,6658.7,-5950.96,128,-5950.96,128],[5,11,2,13597.61,-21935.63,204,-21935.63,204],[1,3,0,5116.98,545.08,47,-51.61,6],[11,0,1,1968.6,930.25,66,0,0],[12,0,1,68024.46,19204.1,155,0,0],[0,0,2,7052.63,3365.25,97,0,0],[6,4,2,41135.63,-4094.34,95,-4094.34,90],[2,3,2,3299.56,455.31,101,0,0],[8,3,2,2914.75,980.71,38,0,0],[13,3,2,16864.26,2087.71,109,-239.07,30],[1,0,3,10070.14,2587.2,72,0,0],[13,0,3,17497.61,5398.18,69,0,0],[11,0,0,4131.19,1967.68,102,0,0],[2,0,3,2904.83,839.02,61,0,0],[10,0,3,21599.86,2897.19,62,0,0],[12,0,3,30560.15,8246.86,59,0,0],[4,11,2,3382.53,-8629.64,65,-8629.64,65],[0,0,3,8070.84,3851.36,91,0,0],[12,3,2,45361.35,4905.15,114,-132.54,6],[13,0,0,54269.66,15883.13,194,0,0],[6,3,0,106913.6,4185.19,198,-2469.92,66],[12,3,0,98712.28,9120.67,258,-488.74,25],[3,3,3,202.26,67.27,12,0,0],[0,3,3,6080.14,2095.7,102,0,0],[13,3,3,9779.14,1606.36,50,-153.8,12],[1,3,1,11578.38,808.04,103,-319.94,14],[0,3,1,4673.3,1603.54,110,0,0],[13,3,1,15522.15,2351.84,82,-249.83,23],[12,6,1,34337.35,-6385.79,98,-6713.14,88],[13,0,1,29511.22,8844.03,109,0,0],[5,0,2,43342.06,20865.76,115,0,0],[11,0,2,1643,795.22,30,0,0],[14,0,0,16364.45,949.63,55,0,0],[0,3,2,10439.27,3606.65,185,0,0],[8,0,1,2579.81,1200.7,44,0,0],[5,3,0,52985.73,18321.78,338,0,0],[10,0,0,62564.18,9539.97,209,0,0],[7,0,3,22535.13,4217.72,23,0,0],[15,0,1,54994.21,20918.83,22,0,0],[15,10,1,11111.96,-13990.19,14,-13990.19,14],[7,3,0,45636.58,-298.4,70,-1649.25,30],[10,0,2,21126.2,2991,69,0,0],[7,8,2,6550.67,-4309.74,17,-4309.74,17],[10,3,1,19076.43,-1701.69,81,-2246.71,45],[13,0,2,17091.82,5163.92,63,0,0],[8,3,3,819.5,274.54,20,0,0],[2,3,0,2061.54,231.31,34,0,0],[10,0,1,52757.73,10145.24,149,0,0],[8,3,1,1796.06,611.71,29,0,0],[4,3,3,9610.98,1038.6,44,0,0],[6,0,3,26209.15,6356.5,43,0,0],[12,0,2,27041.93,7417.88,70,0,0],[12,3,3,27744.29,2520.41,68,-76.04,5],[1,3,3,7236.54,855.49,77,-95.56,6],[3,0,0,5972.3,1619.16,62,0,0],[15,3,0,38640.97,5047.42,33,0,0],[3,3,2,473.8,124.73,36,-7.79,3],[9,3,1,22777.14,350.87,30,-441.17,14],[7,8,0,7124.34,-4305.64,18,-4305.64,18],[10,3,0,7968.67,-894.64,38,-1033.6,21],[4,0,2,15875.35,4904.94,38,0,0],[2,0,2,2465.78,739.85,64,0,0],[3,0,3,301.06,106.45,17,0,0],[9,8,1,7308.46,-4255.81,18,-4255.81,18],[9,2,0,27558.52,1418.99,51,-328.7,16],[15,8,3,37935.07,-7635.23,11,-7635.23,11],[3,3,1,424.57,113.18,28,-8.8,5],[11,3,1,760.14,256.94,35,0,0],[4,0,0,27574.64,7986.62,114,0,0],[11,0,3,1622.58,786.86,28,0,0],[6,1,1,46634.25,7111.01,71,-21.2,3],[2,3,3,1750.79,219.57,69,0,0],[6,3,3,18967.3,255.59,41,-679.36,15],[16,6,1,16919.8,2182.98,9,0,0],[5,10,0,2975.38,-2224.98,65,-2224.98,65],[13,3,0,6844.46,601.47,42,-204.44,16],[9,4,2,4282.7,-555.87,9,-555.87,8],[6,0,2,44095.02,10687.07,49,0,0],[5,0,3,25629.48,12305.14,99,0,0],[14,0,3,6851.2,219.47,14,0,0],[11,3,2,808.47,277.86,42,0,0],[15,6,2,19546.22,-2666.84,12,-2884.65,7],[7,6,1,29718.32,-9839.73,56,-9839.73,56],[6,4,1,28869.88,-2642.77,54,-2642.77,51],[5,10,3,11400.86,-8404.47,112,-8404.47,112],[16,3,3,2399.94,521.99,3,0,0],[7,4,2,15760.66,-2216.68,31,-2258.61,29],[14,3,0,1762.67,-323.58,13,-344.61,5],[14,0,1,3623.06,405.04,38,0,0],[8,3,0,339.64,120.24,14,0,0],[1,0,2,8609.67,2038.44,64,0,0],[10,3,3,14168.2,-622.89,55,-1060.08,28],[11,3,3,730.6,253.91,34,0,0],[15,0,3,15955.89,6196.34,6,0,0],[11,3,0,947.54,335.44,10,0,0],[14,3,3,1467.73,-217.59,15,-248.95,7],[16,3,0,24999.51,8054.85,18,0,0],[15,10,0,4489.55,-5589.13,8,-5589.13,8],[4,3,0,2741.32,292.32,22,0,0],[16,3,1,17199.84,5839.95,7,0,0],[7,0,0,32261.95,6119.69,28,0,0],[16,0,0,24749.73,11272.39,7,0,0],[14,3,1,7189.02,-1542.47,19,-1561.77,10],[7,0,2,16843.64,2966.77,20,0,0],[8,0,2,1722.12,796.82,21,0,0],[9,10,0,2459.38,-3894.94,15,-3894.94,15],[3,0,2,304.23,111.89,18,0,0],[8,0,3,2526.06,1190.93,31,0,0],[14,3,2,4694.91,-823.85,25,-854.07,11],[9,0,3,6835.01,1559.86,14,0,0],[9,3,3,4064.35,-220.37,14,-259.52,8],[3,3,0,165.78,14.87,12,-15.5,4],[16,3,2,11559.76,3461.93,9,0,0],[4,0,3,9914.35,3085.34,35,0,0],[7,6,3,15896.09,-6347.67,16,-6347.67,16],[9,0,1,13733.73,2737.31,20,0,0],[9,5,2,14493.46,-2391.14,27,-2391.14,27],[4,1,2,4324.15,1086.08,16,0,0],[7,7,3,5484.97,-2493.11,10,-2493.11,10],[9,0,2,5381.02,949.11,13,0,0],[15,0,2,83.9,22.65,1,0,0],[16,0,2,25699.81,12146.91,7,0,0],[9,0,0,5986.22,829.44,13,0,0],[16,0,3,6899.82,3136.92,4,0,0],[14,0,2,4772.46,161.96,10,0,0],[15,4,2,3756.31,326.04,5,-19.47,1],[16,0,1,20317.08,9476.03,6,0,0],[1,9,1,393.28,-183.12,8,-183.12,8],[6,1,0,221.38,2.46,1,0,0],[15,1,2,3410.96,832.08,2,0,0],[12,0,0,60.83,21.54,4,0,0],[0,9,1,14,-6.3,1,-6.3,1],[10,4,1,526.58,-52.66,1,-52.66,1]]};
+(function(){
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const SUB=DATA.subs.map(s=>s[0]), REG=DATA.regs, DISC=DATA.discs, CELLS=DATA.cells;
+const money=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a<1000?s+'$'+Math.round(a):s+'$'+Math.round(a/1e3)+'K'};
+const pct=v=>(v*100).toFixed(1)+'%';
+function tally(f){const t={sales:0,profit:0,drained:0,n:0,lose:0};CELLS.forEach(c=>{if(f&&!f(c))return;t.sales+=c[3];t.profit+=c[4];t.drained+=c[6];t.n+=c[5];t.lose+=c[7]});t.earned=t.profit-t.drained;return t}
+const TOT=tally();
+function sim(cap,walk){let kept=0;CELLS.forEach(c=>{const d=DISC[c[1]];if(d>cap){const list=c[3]/(1-d/100),ns=list*(1-cap/100);kept+=(c[4]+ns-c[3])*(1-walk)}else kept+=c[4]});return kept}
+const bySub=SUB.map((n,i)=>Object.assign(tally(c=>c[0]===i),{name:n,i})).sort((a,b)=>a.drained-b.drained);
+const byDisc=DISC.map((d,i)=>Object.assign(tally(c=>c[1]===i),{name:d+'% off',d,i}));
+const byReg=REG.map((n,i)=>Object.assign(tally(c=>c[2]===i),{name:n,i}));
+const top5=bySub.slice(0,5), rest=bySub.slice(5).reduce((a,s)=>({drained:a.drained+s.drained,earned:a.earned+s.earned,lose:a.lose+s.lose,n:a.n+s.n,profit:a.profit+s.profit,sales:a.sales+s.sales}),{drained:0,earned:0,lose:0,n:0,profit:0,sales:0});
+const deep=tally(c=>DISC[c[1]]>20);
+
+/* ---------- state ---------- */
+const S={ch:0,sel:null,cap:20,walk:0,cmpA:2,cmpB:0,intro:0};
+
+/* ---------- chapters ---------- */
+function poolOf(t,id,name,kind){return {id,name,kind,value:-t.drained,up:Math.max(0,t.profit),t}}
+const CH=[
+ {nav:'Overview',eb:'Overview',h1:'Where did our profit go? <em>A third of it was drained by sales that lost money.</em>',
+  intro:'Each white square is about $1,000 of profit and unprofitable sales are drained out before reaching the tank.',
+  pools:()=>top5.map(s=>poolOf(s,'s'+s.i,s.name,'sub')).concat([poolOf(rest,'rest','12 others','rest')]),
+  hero:()=>({big:money(TOT.profit),chg:`<span class="ar" style="color:var(--loss)">▼</span> <b style="color:var(--loss)">${money(TOT.drained)}</b> lost on ${TOT.lose.toLocaleString()} sales.<br>That’s ${Math.round(-TOT.drained/TOT.earned*100)}¢ out of every dollar earned.`}),
+  call:P=>({ids:P.map(p=>p.id),text:`<b>${money(TOT.drained)}</b> lost`,tone:'loss'}),
+  flashes:()=>[['Coming in','Good sales bring in '+money(TOT.earned)]].concat(top5.map(s=>[s.name,s.name+' loses '+money(-s.drained)])).concat([['What’s left','Superstore keeps '+money(TOT.profit)]])},
+ {nav:'Products',eb:'Products',h1:'Which products lose the most? <em>Binders, Tables and Machines.</em>',
+  intro:'Together they lose '+money(-(bySub[0].drained+bySub[1].drained+bySub[2].drained))+'. Click a product to highlight it.',
+  pools:()=>bySub.filter(s=>s.drained<-500).map(s=>poolOf(s,'s'+s.i,s.name,'sub')),
+  call:P=>({ids:P.slice(0,3).map(p=>p.id),text:`<b>${money(bySub[0].drained+bySub[1].drained+bySub[2].drained)}</b> from these three`,tone:'loss'}),
+  hero:()=>{const s=S.sel&&S.sel[0]==='s'?bySub.find(b=>'s'+b.i===S.sel):bySub[0];return {big:money(s.drained),chg:`lost on ${s.lose} <b>${s.name}</b> sales.<br>Its other sales made ${money(s.earned)}.`}}},
+ {nav:'Discounts',eb:'Discounts',h1:'Discounts up to 20% still make us money. <em>Larger discounts cost us profits.</em>',
+  intro:'Every discount of 20% or less made a profit, while the sales with bigger discounts lost '+money(-deep.profit)+' combined.',
+  pools:()=>byDisc.map(d=>poolOf(d,'d'+d.i,d.name,'disc')),cliff:true,
+  call:P=>({ids:P.filter(p=>p.t.d>20).map(p=>p.id),text:`<b>${money(deep.profit)}</b> at more than 20% off`,tone:'loss'}),
+  hero:()=>({big:money(deep.profit),chg:`<span class="ar" style="color:var(--loss)">▼</span> lost on <b>${deep.n.toLocaleString()}</b> sales<br>at more than 20% off`})},
+ {nav:'What if',eb:'What if',h1:'What if no discount went over <span id="capH">20</span>%? <em>Superstore keeps more.</em>',
+  intro:'In this simulation, sales above the 20% limit are charged at the limit instead. Realistically, some customers might walk away, so you can simulate scenarios using the controls on the right.',
+  pools:()=>byDisc.map(d=>{const p=poolOf(d,'d'+d.i,d.name,'disc');if(d.d>S.cap){p.value=0;p.sealed=true}return p}),cliff:true,sim:true,
+  call:P=>{const k=sim(S.cap,S.walk/100)-TOT.profit;return {ids:P.filter(p=>p.sealed).map(p=>p.id),text:`<b>${k>=0?'+':''}${money(k)}</b> ${k>=0?'more kept':'lost to customers who walk away'}`,tone:k>=0?'gain':'loss'}},
+  hero:()=>{const k=sim(S.cap,S.walk/100);if(Math.abs(k-TOT.profit)<500)return {big:money(k),chg:`The same as today’s ${money(TOT.profit)}`};return {big:money(k),chg:`<span class="ar" style="color:${k>=TOT.profit?'var(--gain)':'var(--loss)'}">${k>=TOT.profit?'▲':'▼'}</span> <b style="color:${k>=TOT.profit?'var(--gain)':'var(--loss)'}">${k>=TOT.profit?'+':''}${money(k-TOT.profit)}</b> compared with today’s ${money(TOT.profit)}`}}},
+ {nav:'Regions',eb:'Regions',h1:'Which region loses the most? <em>Central.</em>',
+  intro:'With the same products and prices, Central keeps '+(byReg[2].profit/byReg[2].sales*100).toFixed(1)+'¢ out of every sales dollar while West keeps '+(byReg[0].profit/byReg[0].sales*100).toFixed(1)+'¢.',
+  pools:()=>byReg.map(r=>poolOf(r,'r'+r.i,r.name,'reg')),cmp:true,
+  call:P=>({ids:['r2'],text:`<b>${pct(byReg[2].profit/byReg[2].sales)}</b> profit margin, the lowest`,tone:'loss'}),
+  hero:()=>{const r=byReg[2];return {big:money(r.drained),chg:`lost in <b>Central</b>`}}}
+];
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+let G={}; // geometry
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);layout(true)}
+let pools=[], oldPools=[], tank={cur:0,target:0};
+function layout(keep){
+ const phone=W<760, pad=Math.min(88,Math.max(24,W*.055));
+ const tlB=document.querySelector('.tl').getBoundingClientRect().bottom;
+ const sd=document.getElementById('side'), sr=sd.classList.contains('on')?sd.getBoundingClientRect():null, sideB=sr&&!phone?sr.bottom:0, sideT=sr&&phone?sr.top:H;
+ const pipeH=phone?16:24, poolBot=phone?Math.min(H-pad-96,sideT-44):H-pad-94, pipeCap=Math.max(H*.62,poolBot-60-48-pipeH/2), cl=CH[S.ch].cliff&&!CH[S.ch].sim, pipeY=phone?Math.min(Math.max(tlB+(CH[S.ch].cliff&&!CH[S.ch].sim?130:76),H*.4),Math.max(tlB+40,poolBot-56-48-pipeH/2)):Math.min(Math.max(tlB+(cl?164:116),sideB?sideB+84:0,H*.47),pipeCap);
+ const tankW=phone?W*.16:Math.min(150,W*.1), tankX=W-pad-tankW, tankTop=pipeY-40, tankBot=phone?Math.min(H-pad-96,sideT-44):H-pad-90;
+ const x0=pad*.4, x1=tankX-24;
+ const poolTop=pipeY+pipeH/2+(phone?48:36);
+ G={pipeY,pipeH,x0,x1,tankX,tankW,tankTop,tankBot,poolTop,poolBot,upMax:Math.max(30,pipeY-pipeH/2-tlB-30)};
+ const P=CH[S.ch].pools(); const n=P.length, span=(x1-pad)-(pad*1.2), slot=span/n, pw=Math.min(28,slot*.3);
+ const maxV=Math.max(...P.map(p=>p.value),1), maxUp=Math.max(...P.map(p=>p.up),1), hMax=poolBot-poolTop;
+ P.forEach((p,i)=>{p.cx=pad*1.2+slot*i+slot/2;p.w=pw;p.slot=slot;p.target=p.value/maxV*hMax;p.upT=0;
+  const o=pools.find(q=>q.id===p.id);p.cur=keep&&o?o.cur:0;p.upCur=keep&&o?o.upCur:0;p.pulse=0});
+ pools=P;
+ // capacity: max of earned and sim
+ G.cap=Math.max(TOT.earned,sim(0,0))*1.04;
+ tank.target=(CH[S.ch].sim?sim(S.cap,S.walk/100):(S.ch===4?TOT.profit:TOT.profit))/G.cap;
+ placeLabels();
+}
+
+/* ---------- particles ---------- */
+const PS=[];const MAXP=1400;
+function spawn(dt){
+ const rate=(W<760?90:170)*(RM?0:1); let n=rate*dt; while(n>0){ if(Math.random()<n) addP(); n-=1; }
+}
+function fateWeights(){
+ // share of earned flow that ends in each pool vs the tank
+ const earned=TOT.earned, w=pools.map(p=>p.sealed?0:Math.max(0,p.value)/earned);
+ return w;
+}
+function addP(){ if(PS.length>MAXP) return; const w=fateWeights(); let r=Math.random(),k=-1,acc=0; for(let i=0;i<w.length;i++){acc+=w[i];if(r<acc){k=i;break}}
+ PS.push({x:G.x0,y:G.pipeY+(Math.random()-.5)*(G.pipeH-8),vx:180+Math.random()*120,vy:0,k,st:0,s:2+Math.random()*1.6}); }
+function burst(p){ // returning particles from a sealed pool into the tank
+ for(let i=0;i<14;i++) PS.push({x:p.cx+(Math.random()-.5)*p.w,y:G.poolBot-p.cur*Math.random(),vx:0,vy:0,k:-2,st:3,tx:G.tankX+G.tankW*Math.random(),ty:G.tankBot-tank.cur*(G.tankBot-G.tankTop),t:0,ox:0,oy:0,s:2.4}); }
+
+/* ---------- loop ---------- */
+let last=performance.now(), introT=0, INTRO=RM?0.01:12, flashes=[], fi=0;
+function tween(a,b,k){return a+(b-a)*k}
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000); last=now; update(dt); draw(now); placeLabels(); requestAnimationFrame(frame);
+}
+window.__advance=(sec)=>{for(let t=0;t<sec;t+=1/30)update(1/30);draw(performance.now());placeLabels();};
+window.__go=(i)=>go(i);
+window.__geo=()=>G;
+function update(dt){
+ if(S.intro<1){ introT+=dt; S.intro=Math.min(1,introT/INTRO); }
+ const prog=easeOut(S.intro);
+ spawn(dt);
+ // particles
+ for(let i=PS.length-1;i>=0;i--){ const p=PS[i];
+  if(p.st===0){ p.x+=p.vx*dt; p.y+=Math.sin((p.x+i)*.05)*.15;
+    if(p.k>=0){ const pl=pools[p.k]; if(pl&&p.x>=pl.cx-2){ p.st=1; p.vx=(Math.random()-.5)*20; p.vy=40; p.x=pl.cx+(Math.random()-.5)*6; } }
+    else if(p.x>=G.x1){ p.st=2; p.vx=60; p.vy=-60; }
+  } else if(p.st===1){ p.vy+=900*dt; p.y+=p.vy*dt; p.x+=p.vx*dt; const pl=pools[p.k]; const top=pl?G.poolBot-pl.cur:G.poolBot; if(!pl||p.y>=top){ if(pl) pl.pulse=1; PS.splice(i,1); }
+  } else if(p.st===2){ p.vy+=900*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const top=G.tankBot-tank.cur*(G.tankBot-G.tankTop); if(p.x>G.tankX+G.tankW*.5) p.vx=0; if(p.y>=top){ tank.pulse=1; PS.splice(i,1);} }
+  else if(p.st===3){ p.t+=dt*1.2; const t=Math.min(1,p.t); if(!p.ox){p.ox=p.x;p.oy=p.y} p.x=tween(p.ox,p.tx,t); p.y=tween(p.oy,p.ty,t)-Math.sin(t*Math.PI)*160; if(t>=1){tank.pulse=1;PS.splice(i,1)} }
+ }
+ // pools & tank tween
+ const k=1-Math.pow(.015,dt);
+ pools.forEach(p=>{ p.cur+= (p.target*prog-p.cur)*k; p.upCur+=(p.upT*prog-p.upCur)*k; p.pulse=Math.max(0,p.pulse-dt*3); });
+ tank.cur+=(tank.target*prog-tank.cur)*k; tank.pulse=Math.max(0,(tank.pulse||0)-dt*3);
+ // hero count-up during intro
+ if(S.intro<1&&S.ch===0){ $('big').textContent=money(TOT.profit*prog); }
+ // flashes
+ if(S.ch===0&&S.intro<1&&flashes.length){ const idx=Math.min(flashes.length-1,Math.floor(S.intro*flashes.length)); if(idx!==fi){fi=idx;flash(flashes[idx])} }
+}
+const easeOut=t=>1-Math.pow(1-t,3);
+
+function draw(now){
+ ctx.clearRect(0,0,W,H);
+ // soft floor glow
+ const g=ctx.createLinearGradient(0,G.poolTop,0,H); g.addColorStop(0,'rgba(210,80,122,0)'); g.addColorStop(1,'rgba(210,80,122,.07)'); ctx.fillStyle=g; ctx.fillRect(0,G.poolTop,W,H-G.poolTop);
+ // grid hairlines under pools
+ ctx.fillStyle='#252a35'; ctx.fillRect(0,G.poolBot,W,1);
+ // up columns (kept per level) above the pipe
+ pools.forEach(p=>{ if(p.upCur>1){ ctx.fillStyle=dimCol(p,'#3f8f70'); ctx.fillRect(p.cx-p.w/2,G.pipeY-G.pipeH/2-4-p.upCur,p.w,p.upCur); } });
+ // pipe
+ const y0=G.pipeY-G.pipeH/2;
+ ctx.fillStyle='#21252f'; ctx.fillRect(G.x0,y0,G.x1-G.x0+8,G.pipeH);
+ ctx.fillStyle='#2b313e'; ctx.fillRect(G.x0,y0,G.x1-G.x0+8,2); ctx.fillRect(G.x0,y0+G.pipeH-2,G.x1-G.x0+8,2);
+ // cliff tint: pipe past 20% cracks
+ if(CH[S.ch].cliff){ const first=pools.find(p=>p.t.d>20&&!p.sealed); const sealedAll=pools.filter(p=>p.t.d>20).every(p=>p.sealed);
+   const cx=pools.find(p=>p.t.d>20); if(cx){ const xs=cx.cx-cx.slot/2; ctx.fillStyle=sealedAll?'rgba(92,196,154,.14)':'rgba(210,80,122,.16)'; ctx.fillRect(xs,y0-2,G.x1-xs+8,G.pipeH+4);
+   ctx.strokeStyle='#f9dca4'; ctx.setLineDash([4,5]); ctx.beginPath(); ctx.moveTo(xs,y0-58); ctx.lineTo(xs,G.poolBot); ctx.stroke(); ctx.setLineDash([]); } }
+ // holes
+ pools.forEach(p=>{ if(p.value>0&&!p.sealed){ ctx.fillStyle='#131219'; const hw=Math.max(4,Math.min(16,p.w*.3)); ctx.fillRect(p.cx-hw/2,y0+G.pipeH-3,hw,4); }
+   else if(p.sealed){ ctx.fillStyle='#5cc49a'; ctx.fillRect(p.cx-6,y0+G.pipeH-3,12,3); } });
+ // pools (square columns)
+ pools.forEach(p=>{ const x=p.cx-p.w/2, top=G.poolBot-p.cur, sel=pick(p);
+   ctx.fillStyle='#1b1e26'; ctx.fillRect(x,G.poolTop,p.w,G.poolBot-G.poolTop);
+   ctx.fillStyle=sel||dimCol(p,'#d2507a'); ctx.fillRect(x,top,p.w,p.cur);
+   if(p.pulse>0&&p.cur>2){ ctx.fillStyle=`rgba(255,255,255,${p.pulse*.25})`; ctx.fillRect(x,top,p.w,3); }
+   if(sel){ ctx.strokeStyle=sel; ctx.lineWidth=2; ctx.strokeRect(x-3,G.poolTop-3,p.w+6,G.poolBot-G.poolTop+6); ctx.lineWidth=1; }
+ });
+ // callout bracket over what the headline names
+ { const c=callNow(), F=c&&!picking()?pools.filter(p=>c.ids.includes(p.id)):[]; G.call=null;
+   if(F.length&&S.intro>.6){ const xa=Math.min(...F.map(p=>p.cx-p.w/2)), xb=Math.max(...F.map(p=>p.cx+p.w/2)), by=G.pipeY-G.pipeH/2-(CH[S.ch].cliff&&!CH[S.ch].sim?66:18);
+     ctx.strokeStyle=c.tone==='gain'?'#5cc49a':'#e0668b'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xa,by+8); ctx.lineTo(xa,by); ctx.lineTo(xb,by); ctx.lineTo(xb,by+8); ctx.stroke(); ctx.lineWidth=1; G.call={x:(xa+xb)/2,y:by,xa,xb,text:c.text,tone:c.tone}; } }
+ // tank
+ const tt=G.tankTop,tb=G.tankBot,th=tb-tt, fillH=tank.cur*th;
+ ctx.fillStyle='#1a1d25'; ctx.fillRect(G.tankX,tt,G.tankW,th);
+ ctx.fillStyle='#5cc49a'; ctx.fillRect(G.tankX,tb-fillH,G.tankW,fillH);
+ if(tank.pulse>0){ ctx.fillStyle=`rgba(255,255,255,${tank.pulse*.18})`; ctx.fillRect(G.tankX,tb-fillH,G.tankW,3); }
+ const ey=tb-TOT.earned/G.cap*th; ctx.strokeStyle='#f9dca4'; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(G.tankX-10,ey); ctx.lineTo(G.tankX+G.tankW+4,ey); ctx.stroke(); ctx.setLineDash([]);
+ if(CH[S.ch].sim){ const ty=tb-TOT.profit/G.cap*th; ctx.strokeStyle='#e7e9ed'; ctx.setLineDash([2,4]); ctx.beginPath(); ctx.moveTo(G.tankX-10,ty); ctx.lineTo(G.tankX+G.tankW+4,ty); ctx.stroke(); ctx.setLineDash([]); }
+ ctx.strokeStyle='#2b313e'; ctx.strokeRect(G.tankX+.5,tt+.5,G.tankW-1,th-1);
+ // pipe elbow into tank
+ ctx.fillStyle='#21252f'; ctx.fillRect(G.x1,y0,G.tankX-G.x1+G.tankW*.6,G.pipeH);
+ // particles
+ for(const p of PS){ let c='#e7e9ed'; if(p.st===1){ const pl=pools[p.k]; c=pl&&pick(pl)?pick(pl):(pl&&(picking()||!inFocus(pl))?'#7d8392':'#e0708f'); } else if(p.st===2||p.st===3) c='#8fe0bf';
+   else if(p.k>=0&&pools[p.k]&&pick(pools[p.k])) c=pick(pools[p.k]);
+   ctx.fillStyle=c; ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s); }
+}
+function callNow(){ const c=CH[S.ch]; return c.call?c.call(pools):null }
+function inFocus(p){ const c=callNow(); return !c||c.ids.includes(p.id) }
+function pick(p){ if(S.sel) return S.sel===p.id?"#ffc477":null; if(CH[S.ch].cmp){ if(p.id==="r"+S.cmpA) return "#ffc477"; if(p.id==="r"+S.cmpB) return "#86a6ff"; } return null; }
+function picking(){ return !!S.sel||!!CH[S.ch].cmp; }
+function dimCol(p,c){ if(picking()) return pick(p)?c:(c==='#d2507a'?'#5a2c3d':'#25463a'); return inFocus(p)?c:(c==='#d2507a'?'#4a4f5c':'#2c3a35'); }
+
+/* ---------- HTML labels ---------- */
+const labs={};
+function placeLabels(){
+ const host=$('labels'), seen={};
+ pools.forEach(p=>{ let el=labs[p.id]; if(!el){el=document.createElement('div');el.className='lab';host.appendChild(el);labs[p.id]=el}
+  seen[p.id]=1; const v=p.sealed?'fixed':money(-p.value);
+  const narrow=p.slot<64; el.innerHTML=(narrow?'':`<b>${v}</b>`)+`${shortName(p.name,p.slot)}`;
+  el.className='lab '+(p.sealed?'gain':'loss')+(pick(p)==='#ffc477'?' sel':pick(p)?' selb':'')+(picking()&&!pick(p)?' dim':'')+(!picking()&&!inFocus(p)?' mute':'');
+  el.style.left=p.cx+'px'; el.style.top=(G.poolBot+8)+'px'; el.style.opacity=S.intro>.15?1:0; const hide=p.slot<32&&!pick(p); el.style.display=hide?'none':'';
+  if(CH[S.ch].cliff&&!CH[S.ch].sim){ let u=labs[p.id+'u']; if(!u){u=document.createElement('div');u.className='lab gain';host.appendChild(u);labs[p.id+'u']=u} seen[p.id+'u']=1;
+   u.innerHTML=`<b>${p.t.profit>=0?'+':'−'}${Math.abs(Math.round(p.t.profit/p.t.sales*100))}%</b>profit`; u.style.left=p.cx+'px'; u.style.top=(G.pipeY-G.pipeH/2-44)+'px'; u.style.display=hide?'none':'';
+   u.className='lab '+(p.t.profit>=0?'gain':'loss')+(S.sel&&S.sel!==p.id?' dim':'')+(!S.sel&&!inFocus(p)?' mute':''); }
+ });
+ { let cl=labs.call; if(!cl){cl=document.createElement('div');host.appendChild(cl);labs.call=cl} seen.call=1; const k=G.call;
+   cl.className='lab callout '+(k?k.tone:''); if(k){ cl.innerHTML=k.text; { const hw=cl.offsetWidth/2, m=12, tr=document.querySelector('.tl').getBoundingClientRect(); let x=k.x; if(W>=760&&k.y-6-cl.offsetHeight<tr.bottom+16&&x-hw<tr.right+16) x=Math.min(k.xb,tr.right+16+hw); { const sd=document.getElementById('side'); if(W>=760&&sd.classList.contains('on')){ const sr=sd.getBoundingClientRect(); if(k.y-6-cl.offsetHeight<sr.bottom+8&&x+hw>sr.left-16) x=Math.max(k.xa,sr.left-16-hw); } } cl.style.left=Math.max(m+hw,Math.min(W-m-hw,x))+'px'; } cl.style.top=(k.y-6)+'px'; cl.style.opacity=1; } else cl.style.opacity=0; }
+ let tl=labs.tank; if(!tl){tl=document.createElement('div');tl.className='lab gain';host.appendChild(tl);labs.tank=tl} seen.tank=1;
+ const kv=CH[S.ch].sim?sim(S.cap,S.walk/100):TOT.profit; tl.innerHTML=`<b>${money(kv)}</b>kept`; tl.style.left=(G.tankX+G.tankW/2)+'px'; tl.style.top=(G.tankBot+8)+'px';
+ let el=labs.earned; if(!el){el=document.createElement('div');el.className='lab';el.style.cssText='background:#1a1d25;padding:3px 8px;border-radius:3px';host.appendChild(el);labs.earned=el} seen.earned=1;
+ el.innerHTML=`<b style="color:var(--goal)">${money(TOT.earned)}</b>earned`; el.style.left=(G.tankX+G.tankW/2)+'px'; el.style.top=(G.tankBot-TOT.earned/G.cap*(G.tankBot-G.tankTop)-40)+'px';
+ if(CH[S.ch].cliff){ let c=labs.cliff; if(!c){c=document.createElement('div');c.className='lab';host.appendChild(c);labs.cliff=c} seen.cliff=1; const cx=pools.find(p=>p.t.d>20); c.innerHTML='<b style="color:var(--goal)">20% off</b>'; c.style.left=(cx.cx-cx.slot/2)+'px'; c.style.left=(cx.cx-cx.slot/2+8)+'px'; c.style.transform='none'; c.style.top=(G.pipeY+G.pipeH/2+14)+'px'; }
+ Object.keys(labs).forEach(k=>{ if(!seen[k]){labs[k].remove();delete labs[k]} });
+}
+function shortName(n,slot){ return slot<50&&n.length>6?n.slice(0,5)+'.':n }
+
+/* ---------- interaction ---------- */
+function hit(x,y){ if(x>=G.tankX&&x<=G.tankX+G.tankW&&y>=G.tankTop&&y<=G.tankBot) return {tank:1};
+ return pools.find(p=>x>=p.cx-p.slot/2&&x<=p.cx+p.slot/2&&y>=G.pipeY-G.upMax&&y<=G.poolBot+40); }
+cv.addEventListener('pointermove',e=>{ const h=hit(e.clientX,e.clientY), tip=$('tip'); cv.style.cursor=h?'pointer':'default';
+ if(!h){tip.classList.remove('on');return}
+ if(h.tank){ const kv=CH[S.ch].sim?sim(S.cap,S.walk/100):TOT.profit; tip.innerHTML=`<b>Profit Superstore keeps</b><br><span class="n" style="color:var(--gain)">${money(kv)}</span>. Good sales made ${money(TOT.earned)} and losing sales took ${money(-TOT.drained)} of it.`; }
+ else { const t=h.t; tip.innerHTML=`<b>${h.name}</b><br>${h.sealed?'Charged at the limit now, so these sales stop losing money.<br>':''}Lost <span class="n" style="color:var(--loss)">${money(t.drained)}</span> on ${t.lose.toLocaleString()} sales.<br>Made <span class="n" style="color:var(--gain)">${money(t.earned)}</span> on the other ${(t.n-t.lose).toLocaleString()}.<br>Profit margin ${pct(t.profit/t.sales)} on ${money(t.sales)} of sales.`; }
+ tip.classList.add('on'); const tw=tip.offsetWidth, th=tip.offsetHeight; tip.style.left=Math.min(W-tw-12,e.clientX+16)+'px'; tip.style.top=Math.max(12,Math.min(H-th-12,e.clientY-th-12))+'px'; });
+cv.addEventListener('pointerleave',()=>$('tip').classList.remove('on'));
+cv.addEventListener('click',e=>{ const h=hit(e.clientX,e.clientY); if(h&&!h.tank){ S.sel=S.sel===h.id?null:h.id; } else S.sel=null; hud(); });
+
+/* ---------- HUD ---------- */
+function hud(){ const c=CH[S.ch]; $('eb').innerHTML=`<span>${S.ch+1}</span> / ${CH.length} · ${c.eb}`; $('h1').innerHTML=c.h1; if($('capH')) $('capH').textContent=S.cap; $('intro').textContent=c.intro;
+ const h=c.hero(); if(!(S.ch===0&&S.intro<1)) $('big').textContent=h.big; $('chg').innerHTML=h.chg;
+ [...$('dock').querySelectorAll('button[data-ch]')].forEach(b=>b.setAttribute('aria-current',+b.dataset.ch===S.ch?'step':'false'));
+ side(); }
+function side(){ const s=$('side'), c=CH[S.ch];
+ if(c.sim){ s.classList.add('on'); if(!s.dataset.sim){ s.dataset.sim=1; s.dataset.cmp=''; s.innerHTML=`<label><span>Biggest discount allowed <em id="capV">${S.cap}%</em></span><input type="range" id="cap" min="0" max="80" step="5" value="${S.cap}"></label>
+   <label><span>Customers who walk away <em id="walkV">${S.walk}%</em></span><input type="range" id="walk" min="0" max="100" step="5" value="${S.walk}"></label>
+   <p class="note">Lower the limit and watch the money go back into the tank. A customer who walks away takes the whole sale with them.</p>`;
+   $('cap').oninput=e=>{ const prev=S.cap; S.cap=+e.target.value; $('capV').textContent=S.cap+'%'; pools.forEach(p=>{ if(p.t.d>S.cap&&p.t.d<=prev&&p.cur>2) burst(p) }); refresh(); };
+   $('walk').oninput=e=>{ S.walk=+e.target.value; $('walkV').textContent=S.walk+'%'; refresh(); }; } }
+ else if(c.cmp){ s.classList.add('on'); s.dataset.sim=''; const opt=(sel)=>REG.map((r,i)=>`<option value="${i}" ${i===sel?'selected':''}>${r}</option>`).join('');
+   const A=byReg[S.cmpA],B=byReg[S.cmpB];
+   s.innerHTML=`<div><p style="font-weight:800;color:var(--t);margin:0">Side by side</p><p class="note" style="font-size:13px;color:var(--l);margin:4px 0 0">Pick two regions to see how discounts hit each one.</p></div>
+   <div class="cmp"><div></div><div class="hd">Profit margin</div><div class="hd">Lost</div><div class="hd">Sales at a loss</div>
+   <div class="rg"><span class="dot" style="background:#ffc477"></span><select id="ca" class="btn" aria-label="First region">${opt(S.cmpA)}</select></div><div><b>${pct(A.profit/A.sales)}</b></div><div><b class="loss">${money(A.drained)}</b></div><div><b>${(A.lose/A.n*100).toFixed(0)}%</b></div>
+   <div class="rg"><span class="dot" style="background:#86a6ff"></span><select id="cb" class="btn" aria-label="Second region">${opt(S.cmpB)}</select></div><div><b>${pct(B.profit/B.sales)}</b></div><div><b class="loss">${money(B.drained)}</b></div><div><b>${(B.lose/B.n*100).toFixed(0)}%</b></div></div>
+   <p>${A.profit/A.sales<B.profit/B.sales?A.name:B.name} keeps ${Math.abs((A.profit/A.sales-B.profit/B.sales)*100).toFixed(1)}¢ less out of every sales dollar.</p>`;
+   $('ca').onchange=e=>{S.cmpA=+e.target.value;S.sel=null;hud()}; $('cb').onchange=e=>{S.cmpB=+e.target.value;S.sel=null;hud()}; }
+ else { s.classList.remove('on'); s.dataset.sim=''; } }
+function refresh(){ pools.forEach(p=>{ p.sealed=CH[S.ch].sim&&p.t.d>S.cap; p.value=p.sealed?0:-p.t.drained; }); const maxV=Math.max(...pools.map(p=>-p.t.drained),1), hMax=G.poolBot-G.poolTop; pools.forEach(p=>p.target=p.value/maxV*hMax);
+ tank.target=sim(S.cap,S.walk/100)/G.cap; hud(); }
+function go(i){ if(i<0||i>=CH.length) return; S.ch=i; if(S.sel&&!CH[i].pools().some(p=>p.id===S.sel)) S.sel=null; hud(); layout(false); hud(); flashOff(); }
+function flash([k,t]){ $('fk').textContent=k; $('ft').textContent=t; $('flash').classList.add('on'); }
+function flashOff(){ $('flash').classList.remove('on'); }
+CH.forEach((c,i)=>{ const b=document.createElement('button'); b.dataset.ch=i; b.innerHTML=`<small>0${i+1}</small>${c.nav}`; b.onclick=()=>go(i); $('dock').appendChild(b); });
+const rb=document.createElement('button'); rb.className='play'; rb.setAttribute('aria-label','Replay the flow'); rb.textContent='↻ Replay'; rb.onclick=replay; $('dock').appendChild(rb);
+function replay(){ go(0); PS.length=0; pools.forEach(p=>{p.cur=0}); tank.cur=0; S.intro=0; introT=0; fi=-1; flashes=CH[0].flashes(); }
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return; if(e.key==='ArrowRight') go(S.ch+1); if(e.key==='ArrowLeft') go(S.ch-1); if(e.key==='Escape'){ $('how').classList.remove('on'); S.sel=null; hud(); } });
+$('aboutB').onclick=()=>{$('about').classList.add('on');$('aboutX').focus()}; $('aboutX').onclick=()=>$('about').classList.remove('on'); addEventListener('keydown',e=>{if(e.key==='Escape')$('about').classList.remove('on')});
+$('howB').onclick=()=>{ $('how').classList.add('on'); $('howX').focus(); }; $('howX').onclick=()=>$('how').classList.remove('on');
+$('how').onclick=e=>{ if(e.target.id==='how') $('how').classList.remove('on'); };
+setTimeout(()=>{ if(S.intro>=1) flashOff(); },0);
+addEventListener('resize',resize);
+flashes=CH[0].flashes(); fi=-1;
+hud(); resize(); requestAnimationFrame(frame);
+setInterval(()=>{ if(S.intro>=1&&S.ch===0) flashOff(); },1000);
+$("hlB").onclick=replay;
+(function hl(){ $("hlB").style.display=(S.ch===0&&S.intro>=1&&innerWidth>760)?"":"none"; requestAnimationFrame(hl); })();
+})();
+</script>
+</body>
+</html>
