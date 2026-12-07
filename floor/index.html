@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The ledger floor · Superstore Field Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap">
+<style>
+@media (max-width:760px){.btn .lg{display:none}.tr .btn{padding:0 11px}}.how p.ab{margin:0;font-size:15px;line-height:1.55;color:var(--b);text-wrap:balance}.how p.ab.src{font-size:13px;color:var(--l)}
+
+h1,#intro{text-wrap:pretty}.chg{text-wrap:balance}.side p,.panel p{text-wrap:balance}
+:root{color-scheme:dark;--bg:#070b14;--h:#f2f3f5;--t:#d1d6df;--b:#c3c9d3;--l:#a3acba;--gain:#5cc49a;--loss:#e0668b;--you:#ffc477;--goal:#f9dca4;--edge:#253047;--pad:clamp(20px,3.4vw,52px);--f:"Nunito Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--b);font-family:var(--f);overflow:hidden;font-variant-numeric:tabular-nums}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+button,select{font-family:inherit}
+.hud{position:fixed;z-index:5;pointer-events:none}.hud *{pointer-events:auto}
+.tl{left:var(--pad);top:var(--pad);width:min(520px,40vw)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:17px;color:var(--t)}.brand .src{color:var(--l)}
+.brand i{width:30px;height:30px;background:#f2f3f5;display:grid;place-items:center}.brand img{width:24px;height:24px}
+.brand b{color:var(--goal);font-weight:900}
+.eb{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--goal);margin-bottom:10px}
+h1{margin:0;font-size:clamp(30px,3vw,46px);line-height:1.04;font-weight:900;letter-spacing:-.02em;color:var(--h)}
+h1 em{font-style:normal;color:#76819a}
+.intro{margin:12px 0 0;font-size:15px;line-height:1.5;max-width:46ch}
+.big{margin-top:16px;white-space:nowrap;font-size:clamp(48px,5.4vw,84px);line-height:.9;font-weight:900;letter-spacing:-.04em;color:var(--h);text-shadow:0 0 30px rgba(92,196,154,.25)}
+.chg{margin-top:8px;font-size:14px;line-height:1.4}.chg b{font-weight:800}
+.panel{margin-top:18px;display:none;flex-direction:column;gap:14px;padding:16px 18px;border-radius:4px;background:rgba(14,20,34,.85);border:1px solid var(--edge);backdrop-filter:blur(10px);max-width:380px}
+.panel.on{display:flex}
+.panel label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--t)}
+.panel label span{display:flex;justify-content:space-between}.panel label em{font-style:normal;color:var(--you)}
+input[type=range]{width:100%;accent-color:var(--you)}
+.panel p{margin:0;font-size:13px;line-height:1.5;color:var(--l)}
+.rgp{display:flex;align-items:center;gap:7px;flex:1}.rgp i{width:10px;height:10px;border-radius:50%;flex:none}.sel2{min-height:36px;padding:0 8px;border:1px solid var(--edge);border-radius:6px;background:#141c2e;color:var(--t);font-size:13px;font-weight:700;flex:1}
+.cmpg{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;font-size:12px;color:var(--l);align-items:baseline}.cmpg b{font-size:17px;font-weight:900;color:var(--h)}
+.tr{right:var(--pad);top:var(--pad);display:flex;gap:8px;align-items:center}
+.btn{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #334055;background:#1a2336;color:var(--t);font-size:13px;font-weight:700;cursor:pointer}
+.side{position:fixed;z-index:6;left:var(--pad);bottom:var(--pad);display:flex;gap:4px;padding:5px;border-radius:6px;background:rgba(14,20,34,.88);border:1px solid var(--edge);backdrop-filter:blur(10px)}
+.side button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:transparent;color:var(--l);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.side button small{font-size:11px;color:#5c6780}
+.side button[aria-current=step]{background:#1f2a40;color:var(--h)}.side button[aria-current=step] small{color:var(--goal)}
+.side .util{color:var(--goal)}
+.hint{position:fixed;z-index:5;right:var(--pad);bottom:calc(var(--pad) + 52px);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5c6780;pointer-events:none}
+.flash{position:fixed;z-index:5;right:var(--pad);top:calc(var(--pad) + 60px);text-align:right;opacity:0;transition:opacity .4s;pointer-events:none;max-width:36ch}
+.flash.on{opacity:1}.flash .k{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--goal)}.flash .t{font-size:24px;font-weight:900;color:var(--h);margin-top:4px;line-height:1.15}
+.labels{position:fixed;inset:0;z-index:4;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font-size:11px;font-weight:700;color:var(--l);text-shadow:0 0 6px #000,0 0 2px #000}
+.lab b{display:block;font-size:12px;font-weight:900}
+.lab .g{color:var(--gain)}.lab .r{color:var(--loss)}.lab.sel,.lab.sel b{color:var(--you)}
+.lab.mute,.lab.mute b,.lab.mute .g,.lab.mute .r,.lab.mute b[style]{color:#556078!important}
+.lab.callout{z-index:2;font-size:14px;font-weight:700;color:var(--h);background:rgba(7,11,20,.85);padding:3px 9px;border:1px solid var(--edge)}.lab.callout b{display:inline;font-size:15px}.lab.callout.loss b{color:var(--loss)}.lab.callout.gain b{color:var(--gain)}
+.card{position:fixed;z-index:7;right:var(--pad);top:calc(var(--pad) + 60px);width:min(300px,80vw);padding:22px;border-radius:4px;background:rgba(14,20,34,.94);border:1px solid var(--edge);backdrop-filter:blur(12px);opacity:0;transform:translateX(20px);transition:opacity .25s,transform .25s;pointer-events:none}
+.card.on{opacity:1;transform:none;pointer-events:auto}
+.card h3{margin:0;font-size:26px;font-weight:900;color:var(--h)}.card .n{font-size:13px;color:var(--l);margin-top:4px}
+.card .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card .g2 div{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6d7890}
+.card .g2 b{display:block;font-size:18px;letter-spacing:0;color:var(--h);margin-top:3px}
+.card .x{position:absolute;top:10px;right:10px;min-width:32px;min-height:32px;border:0;background:none;color:var(--l);font-size:18px;cursor:pointer}
+.tip{position:fixed;z-index:9;pointer-events:none;padding:8px 10px;border-radius:4px;background:rgba(14,20,34,.96);border:1px solid var(--edge);font-size:12px;line-height:1.4;opacity:0}.tip.on{opacity:1}.tip b{color:var(--h)}
+.how{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(4,6,12,.7);backdrop-filter:blur(4px)}.how.on{display:grid}
+.how .pan{width:min(540px,92vw);padding:28px;border-radius:4px;background:#0e1422;border:1px solid var(--edge);display:flex;flex-direction:column;gap:14px}
+.how h2{margin:0;font-size:24px;font-weight:900;color:var(--h)}
+.how .k{display:grid;grid-template-columns:24px 1fr;gap:10px 12px;align-items:center;font-size:14px}.how .k i{width:16px;height:16px;display:block}
+.how dl{margin:0;display:grid;gap:6px;font-size:13px}.how dt{font-weight:800;color:var(--t)}.how dd{margin:0;color:var(--l)}
+@media (max-width:760px){.brand .src{display:none}.brand{font-size:13px}.tl{width:auto;right:var(--pad)}.intro{display:none}.side{right:var(--pad);overflow-x:auto}.side button{padding:0 10px}.side button small{display:none}.hint,.flash{display:none}.card{top:auto;bottom:calc(var(--pad) + 60px)}}
+.sig{position:fixed;z-index:5;right:var(--pad);bottom:calc(var(--pad) - 4px);display:flex;align-items:center;gap:10px;pointer-events:none;opacity:.9}.sig img{width:30px;height:30px;display:block}.sig div{display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.3;color:var(--l)}.sig b{font-size:12px;font-weight:800;color:var(--h)}
+@media (max-width:760px){.sig{bottom:calc(var(--pad) + 62px)}.sig img{width:24px;height:24px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A floor of square blocks, one for each product at each discount. Blocks above the floor made money; blocks below it lost money."></canvas>
+<div class="labels" id="labels"></div>
+<div class="hud tl">
+ <div class="brand"><span><b>Superstore</b> Field Guide<span class="src"> · Sample - Superstore</span></span></div>
+ <div class="eb" id="eb"></div>
+ <h1 id="h1"></h1>
+ <p class="intro" id="intro"></p>
+ <div class="big" id="big"></div>
+ <div class="chg" id="chg"></div>
+ <div class="panel" id="panel"></div>
+</div>
+<div class="hud tr"><button class="btn" id="hlB" style="display:none">↻ Replay highlights</button><button class="btn" id="aboutB">About<span class="lg"> this app</span></button><button class="btn" id="howB">How to read</button></div>
+<nav class="side" id="side" aria-label="Chapters"></nav>
+<div class="hint" id="hint">Drag to turn · scroll to zoom · click a block</div>
+<div class="flash" id="flash" aria-live="polite"><div class="k" id="fk"></div><div class="t" id="ft"></div></div>
+<aside class="card" id="card" aria-live="polite"></aside>
+<div class="tip" id="tip"></div>
+<div class="how" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div class="pan">
+  <h2 id="aboutT">About this app</h2>
+  <p class="ab">Every sale either adds to Superstore’s profit or takes some away. This app follows the money so you can see where the profit goes.</p>
+  <p class="ab">Discounts are the main reason sales lose money, so the app looks at profit through the lens of discounts: which products lose the most, when a discount starts to cost money, and what Superstore would keep with a lower limit allowed on discounts.</p>
+  <p class="ab">Go through the five pages in order, or jump to the one you need. Click a block to see its numbers.</p>
+  <p class="ab src">Built on Tableau’s Sample - Superstore data, which covers sales activity from 3 January 2023 to 30 December 2026.</p>
+  <button class="btn" id="aboutX">Close</button>
+</div></div>
+<div class="how" id="how" role="dialog" aria-modal="true" aria-labelledby="howT"><div class="pan">
+ <h2 id="howT">How to read this</h2>
+ <div class="k">
+  <i style="background:var(--gain)"></i><span>A block above the floor made money. Its height is the profit.</span>
+  <i style="background:var(--loss)"></i><span>A block below the floor lost money. The deeper it goes, the more it lost.</span>
+  <i style="background:var(--you)"></i><span>What you clicked. It stays lit when you change pages.</span>
+  <i style="border-top:2px dashed var(--goal)"></i><span>The 20% off line. Bigger discounts lose money.</span>
+ </div>
+ <dl><dt>Sale</dt><dd>A sale is a single product on one order, for example, the chairs on a single order.</dd><dt>Profit margin</dt><dd>How much of each sale is profit. 12% means 12¢ out of every dollar.</dd></dl>
+ <button class="btn" id="howX">Close</button>
+</div></div>
+<div class="sig" aria-label="VizSight Analytics. Designed by Chimdi Nwosu"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ2LjUgMzIgNDQyIDQ0MiIgd2lkdGg9IjQ0MiIgaGVpZ2h0PSI0NDIiPjxjaXJjbGUgY3g9IjI2Ny41IiBjeT0iMjUzIiByPSIyMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxOS41Ij48L2NpcmNsZT48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTIxIDE4MEwyMDkgMzMzTDI4OS41IDE4OEMyOTEgMTgwIDI4MS41IDE3NS41IDI3OCAxODNMMjM5IDI1OEwxOTUgMTgwWiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik0zMjUgMTgxTDI0NyAzMjFDMjQzLjUgMzI4IDI1MSAzMzIuNSAyNTQgMzI3TDI5NSAyNDlMMzQwIDMyOEw0MTAgMzI4WiI+PC9wYXRoPjwvc3ZnPg==" alt="VizSight Analytics logo"><div><b>VizSight Analytics</b><span>Designed by Chimdi Nwosu</span></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const DATA={"subs":[["Paper","Office Supplies"],["Furnishings","Furniture"],["Art","Office Supplies"],["Fasteners","Office Supplies"],["Appliances","Office Supplies"],["Binders","Office Supplies"],["Chairs","Furniture"],["Tables","Furniture"],["Envelopes","Office Supplies"],["Bookcases","Furniture"],["Storage","Office Supplies"],["Labels","Office Supplies"],["Phones","Technology"],["Accessories","Technology"],["Supplies","Office Supplies"],["Machines","Technology"],["Copiers","Technology"]],"regs":["West","East","Central","South"],"discs":[0,10,15,20,30,32,40,45,50,60,70,80],"cells":[[0,0,1,16487.83,7853.24,233,0,0],[1,0,0,26702.39,7607.96,249,0,0],[2,0,0,7258.92,2179.97,199,0,0],[1,0,1,18854.28,5518.28,169,0,0],[3,0,1,688.25,271.09,41,0,0],[4,0,1,25311.77,7382.02,84,0,0],[2,0,1,5671.98,1713.35,145,0,0],[5,0,1,15478.56,7250.17,95,0,0],[5,3,1,32632.19,11114.54,161,-1.21,2],[6,0,1,21972.2,5270.91,37,0,0],[7,4,1,10142.32,-1277.16,22,-1298.13,20],[1,1,0,361.76,68.33,1,0,0],[4,3,1,9478.1,1183.2,41,0,0],[2,3,1,2205.66,298.79,82,0,0],[7,0,1,65.51,30.74,3,0,0],[2,9,1,39.96,-23.98,1,-23.98,1],[8,0,0,3830.42,1812.37,54,0,0],[0,3,0,4299.7,1471.12,60,0,0],[9,3,0,336.62,38.09,2,0,0],[6,3,2,710.5,78.14,2,0,0],[5,3,2,1092.41,130.99,2,0,0],[10,3,2,24856.7,-1016.39,123,-1943.68,59],[9,10,1,144.59,-197.6,2,-197.6,2],[6,3,1,39.36,13.78,2,0,0],[1,3,2,15.99,-3,1,-3,1],[11,6,1,79.97,-29.32,1,-29.32,1],[11,10,1,2.95,-2.06,1,-2.06,1],[0,0,0,22422.83,10670.95,326,0,0],[5,10,1,8191.89,-5977.76,147,-5977.76,147],[5,10,2,28.71,-19.43,1,-19.43,1],[1,9,2,6658.7,-5950.96,128,-5950.96,128],[5,11,2,13597.61,-21935.63,204,-21935.63,204],[1,3,0,5116.98,545.08,47,-51.61,6],[11,0,1,1968.6,930.25,66,0,0],[12,0,1,68024.46,19204.1,155,0,0],[0,0,2,7052.63,3365.25,97,0,0],[6,4,2,41135.63,-4094.34,95,-4094.34,90],[2,3,2,3299.56,455.31,101,0,0],[8,3,2,2914.75,980.71,38,0,0],[13,3,2,16864.26,2087.71,109,-239.07,30],[1,0,3,10070.14,2587.2,72,0,0],[13,0,3,17497.61,5398.18,69,0,0],[11,0,0,4131.19,1967.68,102,0,0],[2,0,3,2904.83,839.02,61,0,0],[10,0,3,21599.86,2897.19,62,0,0],[12,0,3,30560.15,8246.86,59,0,0],[4,11,2,3382.53,-8629.64,65,-8629.64,65],[0,0,3,8070.84,3851.36,91,0,0],[12,3,2,45361.35,4905.15,114,-132.54,6],[13,0,0,54269.66,15883.13,194,0,0],[6,3,0,106913.6,4185.19,198,-2469.92,66],[12,3,0,98712.28,9120.67,258,-488.74,25],[3,3,3,202.26,67.27,12,0,0],[0,3,3,6080.14,2095.7,102,0,0],[13,3,3,9779.14,1606.36,50,-153.8,12],[1,3,1,11578.38,808.04,103,-319.94,14],[0,3,1,4673.3,1603.54,110,0,0],[13,3,1,15522.15,2351.84,82,-249.83,23],[12,6,1,34337.35,-6385.79,98,-6713.14,88],[13,0,1,29511.22,8844.03,109,0,0],[5,0,2,43342.06,20865.76,115,0,0],[11,0,2,1643,795.22,30,0,0],[14,0,0,16364.45,949.63,55,0,0],[0,3,2,10439.27,3606.65,185,0,0],[8,0,1,2579.81,1200.7,44,0,0],[5,3,0,52985.73,18321.78,338,0,0],[10,0,0,62564.18,9539.97,209,0,0],[7,0,3,22535.13,4217.72,23,0,0],[15,0,1,54994.21,20918.83,22,0,0],[15,10,1,11111.96,-13990.19,14,-13990.19,14],[7,3,0,45636.58,-298.4,70,-1649.25,30],[10,0,2,21126.2,2991,69,0,0],[7,8,2,6550.67,-4309.74,17,-4309.74,17],[10,3,1,19076.43,-1701.69,81,-2246.71,45],[13,0,2,17091.82,5163.92,63,0,0],[8,3,3,819.5,274.54,20,0,0],[2,3,0,2061.54,231.31,34,0,0],[10,0,1,52757.73,10145.24,149,0,0],[8,3,1,1796.06,611.71,29,0,0],[4,3,3,9610.98,1038.6,44,0,0],[6,0,3,26209.15,6356.5,43,0,0],[12,0,2,27041.93,7417.88,70,0,0],[12,3,3,27744.29,2520.41,68,-76.04,5],[1,3,3,7236.54,855.49,77,-95.56,6],[3,0,0,5972.3,1619.16,62,0,0],[15,3,0,38640.97,5047.42,33,0,0],[3,3,2,473.8,124.73,36,-7.79,3],[9,3,1,22777.14,350.87,30,-441.17,14],[7,8,0,7124.34,-4305.64,18,-4305.64,18],[10,3,0,7968.67,-894.64,38,-1033.6,21],[4,0,2,15875.35,4904.94,38,0,0],[2,0,2,2465.78,739.85,64,0,0],[3,0,3,301.06,106.45,17,0,0],[9,8,1,7308.46,-4255.81,18,-4255.81,18],[9,2,0,27558.52,1418.99,51,-328.7,16],[15,8,3,37935.07,-7635.23,11,-7635.23,11],[3,3,1,424.57,113.18,28,-8.8,5],[11,3,1,760.14,256.94,35,0,0],[4,0,0,27574.64,7986.62,114,0,0],[11,0,3,1622.58,786.86,28,0,0],[6,1,1,46634.25,7111.01,71,-21.2,3],[2,3,3,1750.79,219.57,69,0,0],[6,3,3,18967.3,255.59,41,-679.36,15],[16,6,1,16919.8,2182.98,9,0,0],[5,10,0,2975.38,-2224.98,65,-2224.98,65],[13,3,0,6844.46,601.47,42,-204.44,16],[9,4,2,4282.7,-555.87,9,-555.87,8],[6,0,2,44095.02,10687.07,49,0,0],[5,0,3,25629.48,12305.14,99,0,0],[14,0,3,6851.2,219.47,14,0,0],[11,3,2,808.47,277.86,42,0,0],[15,6,2,19546.22,-2666.84,12,-2884.65,7],[7,6,1,29718.32,-9839.73,56,-9839.73,56],[6,4,1,28869.88,-2642.77,54,-2642.77,51],[5,10,3,11400.86,-8404.47,112,-8404.47,112],[16,3,3,2399.94,521.99,3,0,0],[7,4,2,15760.66,-2216.68,31,-2258.61,29],[14,3,0,1762.67,-323.58,13,-344.61,5],[14,0,1,3623.06,405.04,38,0,0],[8,3,0,339.64,120.24,14,0,0],[1,0,2,8609.67,2038.44,64,0,0],[10,3,3,14168.2,-622.89,55,-1060.08,28],[11,3,3,730.6,253.91,34,0,0],[15,0,3,15955.89,6196.34,6,0,0],[11,3,0,947.54,335.44,10,0,0],[14,3,3,1467.73,-217.59,15,-248.95,7],[16,3,0,24999.51,8054.85,18,0,0],[15,10,0,4489.55,-5589.13,8,-5589.13,8],[4,3,0,2741.32,292.32,22,0,0],[16,3,1,17199.84,5839.95,7,0,0],[7,0,0,32261.95,6119.69,28,0,0],[16,0,0,24749.73,11272.39,7,0,0],[14,3,1,7189.02,-1542.47,19,-1561.77,10],[7,0,2,16843.64,2966.77,20,0,0],[8,0,2,1722.12,796.82,21,0,0],[9,10,0,2459.38,-3894.94,15,-3894.94,15],[3,0,2,304.23,111.89,18,0,0],[8,0,3,2526.06,1190.93,31,0,0],[14,3,2,4694.91,-823.85,25,-854.07,11],[9,0,3,6835.01,1559.86,14,0,0],[9,3,3,4064.35,-220.37,14,-259.52,8],[3,3,0,165.78,14.87,12,-15.5,4],[16,3,2,11559.76,3461.93,9,0,0],[4,0,3,9914.35,3085.34,35,0,0],[7,6,3,15896.09,-6347.67,16,-6347.67,16],[9,0,1,13733.73,2737.31,20,0,0],[9,5,2,14493.46,-2391.14,27,-2391.14,27],[4,1,2,4324.15,1086.08,16,0,0],[7,7,3,5484.97,-2493.11,10,-2493.11,10],[9,0,2,5381.02,949.11,13,0,0],[15,0,2,83.9,22.65,1,0,0],[16,0,2,25699.81,12146.91,7,0,0],[9,0,0,5986.22,829.44,13,0,0],[16,0,3,6899.82,3136.92,4,0,0],[14,0,2,4772.46,161.96,10,0,0],[15,4,2,3756.31,326.04,5,-19.47,1],[16,0,1,20317.08,9476.03,6,0,0],[1,9,1,393.28,-183.12,8,-183.12,8],[6,1,0,221.38,2.46,1,0,0],[15,1,2,3410.96,832.08,2,0,0],[12,0,0,60.83,21.54,4,0,0],[0,9,1,14,-6.3,1,-6.3,1],[10,4,1,526.58,-52.66,1,-52.66,1]]};
+(function(){
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const SUB=DATA.subs.map(s=>s[0]), REG=DATA.regs, DISC=DATA.discs, CELLS=DATA.cells;
+const money=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a<1000?s+'$'+Math.round(a):s+'$'+Math.round(a/1e3)+'K'};
+const pct=v=>(v*100).toFixed(1)+'%';
+function tally(f){const t={sales:0,profit:0,drained:0,n:0,lose:0};CELLS.forEach(c=>{if(f&&!f(c))return;t.sales+=c[3];t.profit+=c[4];t.drained+=c[6];t.n+=c[5];t.lose+=c[7]});t.earned=t.profit-t.drained;return t}
+const TOT=tally();
+const S={ch:0,sel:null,cap:20,walk:0,ra:2,rb:0};
+function simCell(c){const d=DISC[c[1]];if(!CH[S.ch].sim||d<=S.cap)return c[4];const ns=c[3]/(1-d/100)*(1-S.cap/100);return (c[4]+ns-c[3])*(1-S.walk/100)}
+const simKept=()=>{let k=0;CELLS.forEach(c=>{const d=DISC[c[1]];if(d>S.cap){const ns=c[3]/(1-d/100)*(1-S.cap/100);k+=(c[4]+ns-c[3])*(1-S.walk/100)}else k+=c[4]});return k};
+const bySub=SUB.map((n,i)=>Object.assign(tally(c=>c[0]===i),{name:n,i})).sort((a,b)=>a.drained-b.drained);
+const ORD=bySub.map(s=>s.i); // x order: biggest leak first
+const byDisc=DISC.map((d,i)=>Object.assign(tally(c=>c[1]===i),{name:d+'% off',d,i}));
+const byReg=REG.map((n,i)=>Object.assign(tally(c=>c[2]===i),{name:n,i}));
+const deep=tally(c=>DISC[c[1]]>20);
+// sub x disc net
+const SD={}; CELLS.forEach(c=>{const k=c[0]+'|'+c[1];const o=SD[k]||(SD[k]={s:c[0],d:c[1],sales:0,profit:0,drained:0,n:0,lose:0,cells:[]});o.sales+=c[3];o.profit+=c[4];o.drained+=c[6];o.n+=c[5];o.lose+=c[7];o.cells.push(c)});
+const SDL=Object.values(SD);
+
+/* ---------- chapters: each returns items {id,x,z,w,h(signed $),sub,label,t} ---------- */
+const NX=SUB.length, ND=DISC.length, GAP=1.25;
+const CH=[
+ {nav:'Overview',eb:'1 / 5 · Overview',h1:'Where did our profit go? <em>A third of it was drained by sales that lost money.</em>',
+  intro:'Each block is one product at one discount. Blocks above the floor made money. Blocks below it lost money.',
+  cam:{theta:.62,phi:.98,r:46,ty:0},
+  hot:it=>it.v<0, gainLit:true, call:()=>({text:`<b>${money(TOT.drained)}</b> lost`,tone:'loss'}),
+  items:()=>SDL.map(o=>({id:'c'+o.s+'_'+o.d,x:(ORD.indexOf(o.s)-(NX-1)/2)*GAP,z:(o.d-(ND-1)/2)*GAP,w:.9,v:o.profit,sub:o.s,t:o,name:SUB[o.s]+' at '+DISC[o.d]+'% off'})),
+  hero:()=>({big:money(TOT.profit),chg:`kept. Losing sales took <b style="color:var(--loss)">${money(TOT.drained)}</b>,<br>${Math.round(-TOT.drained/TOT.earned*100)}¢ out of every dollar earned.`})},
+ {nav:'Products',eb:'2 / 5 · Products',h1:'Which products lose the most? <em>Binders and Tables.</em>',
+  intro:'Each product is one tower: what it made above the floor, what it lost below. Click one to see it on its own.',
+  cam:{theta:0.02,phi:1.42,r:40,ty:-1},
+  hot:it=>it.sub===bySub[0].i||it.sub===bySub[1].i, call:()=>({text:`<b>${money(bySub[0].drained+bySub[1].drained)}</b> from these two`,tone:'loss'}),
+  items:()=>bySub.flatMap((s,k)=>[{id:'u'+s.i,x:(k-(NX-1)/2)*1.6,z:0,w:1.1,v:s.earned,sub:s.i,t:s,name:s.name},{id:'d'+s.i,x:(k-(NX-1)/2)*1.6,z:0,w:1.1,v:s.drained,sub:s.i,t:s,name:s.name,lab:1}]),
+  hero:()=>{const s=S.sel!=null?bySub.find(b=>b.i===S.sel):bySub[0];return {big:money(s.drained),chg:`lost on ${s.lose} <b>${s.name}</b> sales.<br>Its other sales made ${money(s.earned)}.`}}},
+ {nav:'Discounts',eb:'3 / 5 · Discounts',h1:'Discounts up to 20% still make us money. <em>Larger discounts cost us profits.</em>',
+  intro:`Every discount of 20% or less stays above the floor. Every bigger one sinks below it. Together they lost ${money(-deep.profit)}.`,
+  cam:{theta:-.9,phi:1.22,r:36,ty:0},cliff:true,
+  hot:it=>it.t&&it.t.d>20, call:()=>({text:`<b>${money(deep.profit)}</b> at more than 20% off`,tone:'loss'}),
+  items:()=>byDisc.map((d,k)=>({id:'k'+d.i,x:0,z:(k-(ND-1)/2)*1.9,w:1.4,v:d.profit,t:d,name:d.name,lab:1})),
+  hero:()=>({big:money(deep.profit),chg:`lost on <b>${deep.n.toLocaleString()}</b> sales at more than 20% off`})},
+ {nav:'What if',eb:'4 / 5 · What if',h1:'What if no discount went over <span id="capH">20</span>%?',
+  intro:'Sales above the limit are charged at the limit instead. Watch the blocks come back up.',
+  cam:{theta:-.9,phi:1.22,r:36,ty:0},cliff:true,sim:true,
+  hot:it=>it.t&&it.t.d>S.cap, call:()=>{const k=simKept()-TOT.profit;return {text:`<b>${k>=0?'+':''}${money(k)}</b> ${k>=0?'more kept':'lost to customers who walk away'}`,tone:k>=0?'gain':'loss'}},
+  items:()=>byDisc.map((d,k)=>({id:'k'+d.i,x:0,z:(k-(ND-1)/2)*1.9,w:1.4,v:CELLS.filter(c=>c[1]===d.i).reduce((a,c)=>a+simCell(c),0),t:d,name:d.name,lab:1})),
+  hero:()=>{const k=simKept(),up=k>=TOT.profit;if(Math.abs(k-TOT.profit)<500)return {big:money(k),chg:`kept, the same as today’s ${money(TOT.profit)}`};return {big:money(k),chg:`kept, <b style="color:${up?'var(--gain)':'var(--loss)'}">${up?'▲ +':'▼ '}${money(k-TOT.profit)}</b> compared with today’s ${money(TOT.profit)}`}}},
+ {nav:'Regions',eb:'5 / 5 · Regions',h1:'Which region loses the most? <em>Central.</em>',
+  intro:'One island per region, built from its own products and discounts.',
+  cam:{theta:.5,phi:1.05,r:44,ty:0},
+  hot:it=>it.id.startsWith('g2_')||it.regLabel===2, call:()=>({text:`<b>${pct(byReg[2].profit/byReg[2].sales)}</b> profit margin, the lowest`,tone:'loss'}),
+  items:()=>{const out=[];REG.forEach((r,g)=>{const ox=(g%2?1:-1)*7.5, oz=(g<2?-1:1)*6.2;const pd={};CELLS.filter(c=>c[2]===g).forEach(c=>{const k=c[0];(pd[k]||(pd[k]={p:0}));pd[k].p+=c[4]});
+   const subs=ORD.filter(s=>pd[s]); subs.forEach((s,j)=>out.push({id:'g'+g+'_'+s,x:ox+((j%6)-2.5)*1.05,z:oz+(Math.floor(j/6)-1)*1.05,w:.85,v:pd[s].p,sub:s,t:Object.assign(tally(c=>c[2]===g&&c[0]===s),{}),name:SUB[s]+' in '+r}));
+   out.push({id:'R'+g,x:ox,z:oz+3.4,w:0,v:0,name:r,regLabel:g});}); return out},
+  hero:()=>{const r=byReg[2];return {big:money(r.drained),chg:`lost in <b>Central</b>. Its profit margin is ${pct(r.profit/r.sales)},<br>West’s is ${pct(byReg[0].profit/byReg[0].sales)}.`}}}
+];
+
+/* ---------- three ---------- */
+const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1)); R.setClearColor(0x070b14);
+const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x070b14,0.016);
+const cam=new THREE.PerspectiveCamera(42,1,.1,400);
+scene.add(new THREE.AmbientLight(0x8090b0,.55));
+const key=new THREE.DirectionalLight(0xffffff,.8); key.position.set(12,30,18); scene.add(key);
+const pitLight=new THREE.PointLight(0xe0668b,1.4,40); pitLight.position.set(0,-8,0); scene.add(pitLight);
+const topLight=new THREE.PointLight(0x5cc49a,.9,50); topLight.position.set(0,12,0); scene.add(topLight);
+// floor: translucent glass with grid
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,44),new THREE.MeshStandardMaterial({color:0x0f1830,transparent:true,opacity:.34,roughness:.4,metalness:.3,side:THREE.DoubleSide,depthWrite:false}));
+floor.rotation.x=-Math.PI/2; scene.add(floor);
+const grid=new THREE.GridHelper(60,60,0x26324d,0x172036); grid.position.y=.01; grid.material.transparent=true; grid.material.opacity=.7; scene.add(grid);
+// cliff edge (shown on cliff chapters)
+const edge=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,26),new THREE.MeshBasicMaterial({color:0xf9dca4})); edge.position.y=.04; edge.rotation.y=Math.PI/2; scene.add(edge); edge.visible=false;
+const edgeGlow=new THREE.Mesh(new THREE.PlaneGeometry(26,1.2),new THREE.MeshBasicMaterial({color:0xe0668b,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending})); edgeGlow.rotation.x=-Math.PI/2; edgeGlow.position.y=.03; scene.add(edgeGlow); edgeGlow.visible=false;
+// dust
+{const g=new THREE.BufferGeometry(),n=700,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*70;a[i*3+1]=(Math.random()-.4)*30;a[i*3+2]=(Math.random()-.5)*60}g.setAttribute('position',new THREE.BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x4a5878,size:.08})))}
+// blocks
+const boxG=new THREE.BoxGeometry(1,1,1); boxG.translate(0,.5,0); const edgeG=new THREE.EdgesGeometry(boxG);
+const POOL=[]; const MAXB=260;
+const C_G=new THREE.Color(0x5cc49a), C_R=new THREE.Color(0xe0668b), C_Y=new THREE.Color(0xffc477), C_DIM=new THREE.Color(0x2a3550), C_COLD=new THREE.Color(0x4a5262), C_A=new THREE.Color(0xffc477), C_B=new THREE.Color(0x86a6ff), C_W=new THREE.Color(0xffffff);
+for(let i=0;i<MAXB;i++){ const mat=new THREE.MeshStandardMaterial({color:0x0b1222,emissive:0x5cc49a,emissiveIntensity:.7,roughness:.35,metalness:.3,transparent:true,opacity:.95});
+ const m=new THREE.Mesh(boxG,mat); const e=new THREE.LineSegments(edgeG,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35})); m.add(e);
+ m.visible=false; scene.add(m); POOL.push({m,e,mat,x:0,z:0,w:.0001,h:0,tx:0,tz:0,tw:.0001,th:0,item:null,delay:0}); }
+let items=[], H=12, maxAbs=1, t=0;
+function setChapter(fromZero){
+ const c=CH[S.ch]; items=c.items(); maxAbs=Math.max(...items.map(i=>Math.abs(i.v)),1); const scaleH=S.ch===0?7:(S.ch===4?6:10);
+ const used=new Set();
+ items.forEach((it,k)=>{ const b=POOL[k]; if(!b) return; b.item=it; b.tx=it.x; b.tz=it.z; b.tw=it.w||.0001; b.th=it.v/maxAbs*scaleH; b.delay=t+(fromZero?(RM?0:.4+k*.012):0); if(fromZero){b.h=0;b.w=b.tw;b.x=b.tx;b.z=b.tz} used.add(k); b.m.visible=it.w>0; });
+ POOL.forEach((b,k)=>{ if(!used.has(k)){ b.item=null; b.th=0; b.tw=.0001; } });
+ edge.visible=edgeGlow.visible=!!c.cliff; if(c.cliff){ const k=DISC.indexOf(20), z=(k-(ND-1)/2)*1.9+.95; edge.position.set(0,.04,z); edgeGlow.position.set(0,.03,z+.6); }
+ Object.assign(goal,c.cam); goal.tgt=new THREE.Vector3(0,c.cam.ty||0,0); if(W<760) goal.r=c.cam.r*1.45;
+ buildLabels();
+}
+/* camera */
+const rig={theta:.9,phi:.5,r:90,tgt:new THREE.Vector3()}, goal={theta:.62,phi:.98,r:46,tgt:new THREE.Vector3()};
+let drag=false,lx=0,ly=0,moved=0,idle=0;
+cv.addEventListener('pointerdown',e=>{drag=true;moved=0;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{ if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);lx=e.clientX;ly=e.clientY;goal.theta-=dx*.006;goal.phi=Math.max(.25,Math.min(1.75,goal.phi-dy*.004));idle=0;$('hint').style.opacity=0} hover(e) });
+cv.addEventListener('pointerup',e=>{drag=false;cv.classList.remove('drag');if(moved<6)pick(e)});
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.r=Math.max(14,Math.min(110,goal.r*(1+Math.sign(e.deltaY)*.08)));idle=0},{passive:false});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+function hitAt(e){ mv.set(e.clientX/W*2-1,-(e.clientY/Hh)*2+1); ray.setFromCamera(mv,cam); const h=ray.intersectObjects(POOL.filter(b=>b.item&&b.m.visible).map(b=>b.m))[0]; return h?POOL.find(b=>b.m===h.object):null }
+function hover(e){ if(drag) return; const b=hitAt(e), tip=$('tip'); cv.style.cursor=b?'pointer':'grab'; if(!b){tip.classList.remove('on');return} const it=b.item;
+ tip.innerHTML=`<b>${it.name}</b><br>${it.v>=0?'Profit':'Loss'} <b style="color:${it.v>=0?'var(--gain)':'var(--loss)'}">${it.v>=0?'+':''}${money(it.v)}</b>`; tip.classList.add('on'); tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-40)+'px'; }
+function pick(e){ const b=hitAt(e); if(!b){ S.sel=null; card(null); hud(); return } const it=b.item; if(it.sub!=null) S.sel=it.sub; card(it); hud(); }
+function card(it){ const C=$('card'); if(!it){C.classList.remove('on');return} const t=it.t||{};
+ C.innerHTML=`<button class="x" aria-label="Close">×</button><h3>${it.name}</h3><div class="n">${t.n?t.n.toLocaleString()+' sales':''}</div>
+ <div class="g2"><div>${S.ch===3?'Profit with the limit':'Profit'}<b style="color:${it.v>=0?'var(--gain)':'var(--loss)'}">${money(it.v)}</b></div><div>Profit margin<b>${t.sales?pct(t.profit/t.sales):'–'}</b></div>
+ <div>Lost<b style="color:var(--loss)">${money(t.drained||0)}</b></div><div>Sales<b>${money(t.sales||0)}</b></div></div>
+ <div class="n">${it.sub!=null?'It stays lit when you change pages.':''}</div>`;
+ C.classList.add('on'); C.querySelector('.x').onclick=()=>{S.sel=null;card(null);hud()}; }
+/* labels */
+const labHost=$('labels'); let labs=[];
+function buildLabels(){ labHost.innerHTML=''; labs=[]; if(typeof callEl!=='undefined') labHost.appendChild(callEl);
+ items.forEach((it,k)=>{ const show=it.lab||it.regLabel!=null||(S.ch===0&&false); if(!show) return; const el=document.createElement('div'); el.className='lab'; labHost.appendChild(el); labs.push({el,k,it}); });
+ if(CH[S.ch].cliff){ const el=document.createElement('div'); el.className='lab'; el.innerHTML='<b style="color:var(--goal)">20% off</b>bigger discounts lose money'; labHost.appendChild(el); labs.push({el,cliff:1}); } }
+const v3=new THREE.Vector3();
+const isHot=it=>{const h=CH[S.ch].hot;return !h||h(it)};
+/* beacon: a light column over what the headline names, with its total on top */
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8,1,true),new THREE.MeshBasicMaterial({color:0xe0668b,transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false})); beacon.geometry.translate(0,.5,0); scene.add(beacon);
+const halo=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:72},(_,i)=>new THREE.Vector3(Math.cos(i/72*Math.PI*2),0,Math.sin(i/72*Math.PI*2)))),new THREE.LineBasicMaterial({color:0xe0668b,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); scene.add(halo);
+const callEl=document.createElement('div'); callEl.className='lab callout'; labHost.appendChild(callEl); const BC={x:0,z:0,top:0,r:1,on:0};
+function placeBeacon(dt){ const H=POOL.filter(b=>b.item&&b.item.w>0&&isHot(b.item)); const c=CH[S.ch].call, on=!!(c&&H.length&&S.sel==null);
+ if(H.length){ const xs=H.map(b=>b.x),zs=H.map(b=>b.z); const cx=(Math.min(...xs)+Math.max(...xs))/2, cz=(Math.min(...zs)+Math.max(...zs))/2; const down=c&&c().tone==='loss'&&H.some(b=>b.h<0); const top=down?Math.min(-1.5,...H.map(b=>Math.min(0,b.h)))-1.4:Math.max(1.5,...H.map(b=>Math.max(0,b.h)))+1.6; BC.down=down;
+  const r=Math.max(1.2,Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))/2+.9); const k=1-Math.pow(.01,dt); BC.x+=(cx-BC.x)*k; BC.z+=(cz-BC.z)*k; BC.top+=(top-BC.top)*k; BC.r+=(r-BC.r)*k; }
+ BC.on+=((on&&t>1.2?1:0)-BC.on)*(1-Math.pow(.02,dt)); const col=c&&c().tone==='gain'?0x5cc49a:0xe0668b; beacon.material.color.setHex(col); halo.material.color.setHex(col);
+ beacon.position.set(BC.x,0,BC.z); beacon.scale.set(1,BC.top,1); beacon.material.opacity=.7*BC.on; halo.position.set(BC.x,.06,BC.z); halo.scale.set(BC.r,1,BC.r); halo.material.opacity=.55*BC.on*(.75+.25*Math.sin(t*2.2)); }
+function placeLabels(){ const c=CH[S.ch].call; if(c&&BC.on>.05){ const k=c(); v3.set(BC.x,BC.top,BC.z).project(cam); callEl.className='lab callout '+k.tone; callEl.innerHTML=k.text; { const hw=callEl.offsetWidth/2, m=12; callEl.style.left=Math.max(m+hw,Math.min(W-m-hw,(v3.x+1)/2*W))+'px'; } callEl.style.top=((1-v3.y)/2*Hh+(BC.down?6:-6))+'px'; callEl.style.transform=BC.down?'translate(-50%,0)':'translate(-50%,-100%)'; callEl.style.opacity=BC.on; } else callEl.style.opacity=0;
+ labs.forEach(L=>{ if(L.cliff){ v3.set(9.5,.2,edge.position.z).project(cam); } else { const b=POOL[L.k]; const it=L.it; if(it.regLabel!=null){ v3.set(it.x,.2,it.z).project(cam); const r=byReg[it.regLabel]; const ck=it.regLabel===S.ra?'#ffc477':it.regLabel===S.rb?'#86a6ff':null; L.el.innerHTML=`<b style="color:${ck||'var(--t)'}">${r.name}</b>${pct(r.profit/r.sales)} margin`; L.el.classList.toggle('mute',S.sel==null&&!ck); }
+   else { const y=b.h>=0?b.h+.4:.4; v3.set(b.x,y,b.z).project(cam); const ud=items.find(o=>o.id==='u'+it.sub);
+   L.el.innerHTML=S.ch===1?`<b class="r">${money(it.v)}</b>${it.name.length>8&&W<1100?it.name.slice(0,7)+'.':it.name}`:`<b class="${it.v>=0?'g':'r'}">${money(it.v)}</b>${it.name}`;
+   L.el.classList.toggle('sel',it.sub!=null&&S.sel===it.sub); L.el.classList.toggle('mute',S.sel==null&&!isHot(it)); if(S.ch===1){ v3.set(b.x,.1,b.z+1).project(cam); L.el.style.transform='translate(-50%,0)'; } } }
+  L.el.style.left=((v3.x+1)/2*W)+'px'; L.el.style.top=((1-v3.y)/2*Hh+((S.ch===1||CH[S.ch].cliff)&&!L.cliff&&L.it&&Math.floor(items.indexOf(L.it)/(S.ch===1?2:1))%2?(S.ch===1?16:-26):0))+'px'; L.el.style.opacity=v3.z<1&&t>.6?1:0; }); }
+/* HUD */
+function hud(){ const c=CH[S.ch]; $('eb').textContent=c.eb; $('h1').innerHTML=c.h1; if($('capH'))$('capH').textContent=S.cap; $('intro').textContent=c.intro; const h=c.hero(); $('big').textContent=h.big; $('chg').innerHTML=h.chg;
+ [...$('side').querySelectorAll('button[data-ch]')].forEach(b=>b.setAttribute('aria-current',+b.dataset.ch===S.ch?'step':'false')); panel(); }
+function panel(){ const p=$('panel'),c=CH[S.ch];
+ if(c.sim){ if(p.dataset.k!=='sim'){p.dataset.k='sim';p.innerHTML=`<label><span>Biggest discount allowed <em id="capV">${S.cap}%</em></span><input type="range" id="cap" min="0" max="80" step="5" value="${S.cap}"></label><label><span>Customers who walk away <em id="walkV">${S.walk}%</em></span><input type="range" id="walk" min="0" max="100" step="5" value="${S.walk}"></label><p>Lower the limit and watch the blocks come back up.</p>`;
+  $('cap').oninput=e=>{S.cap=+e.target.value;$('capV').textContent=S.cap+'%';retarget()}; $('walk').oninput=e=>{S.walk=+e.target.value;$('walkV').textContent=S.walk+'%';retarget()};} p.classList.add('on'); }
+ else if(c.cmp||S.ch===4){ p.dataset.k='cmp'; const A=byReg[S.ra],B=byReg[S.rb],o=s=>REG.map((r,i)=>`<option value="${i}" ${i===s?'selected':''}>${r}</option>`).join('');
+  p.innerHTML=`<div><p style="font-weight:800;color:var(--t);margin:0">Side by side</p><p style="font-size:13px;color:var(--l);margin:4px 0 0">Pick two regions to see how discounts hit each one.</p></div><div style="display:flex;gap:6px"><span class="rgp"><i style="background:#ffc477"></i><select class="sel2" id="ra" aria-label="First region">${o(S.ra)}</select></span><span class="rgp"><i style="background:#86a6ff"></i><select class="sel2" id="rb" aria-label="Second region">${o(S.rb)}</select></span></div>
+  <div class="cmpg"><span>Profit margin</span><b>${pct(A.profit/A.sales)}</b><b>${pct(B.profit/B.sales)}</b><span>Lost</span><b style="color:var(--loss)">${money(A.drained)}</b><b style="color:var(--loss)">${money(B.drained)}</b><span>Sales at a loss</span><b>${Math.round(A.lose/A.n*100)}%</b><b>${Math.round(B.lose/B.n*100)}%</b></div>`;
+  $('ra').onchange=e=>{S.ra=+e.target.value;panel()}; $('rb').onchange=e=>{S.rb=+e.target.value;panel()}; p.classList.add('on'); }
+ else { p.dataset.k=''; p.classList.remove('on'); } }
+function retarget(){ const its=CH[S.ch].items(); its.forEach((it,k)=>{ const b=POOL[k]; b.item=it; b.th=it.v/maxAbs*10; b.delay=t; }); hud(); }
+function go(i){ if(i<0||i>=CH.length) return; S.ch=i; clearTimeout(ftm); $('flash').classList.remove('on'); card(null); hud(); setChapter(false); }
+CH.forEach((c,i)=>{ const b=document.createElement('button'); b.dataset.ch=i; b.innerHTML=`<small>0${i+1}</small>${c.nav}`; b.onclick=()=>go(i); $('side').appendChild(b); });
+$('side').insertAdjacentHTML('beforeend','<button class="util" id="rp">↻ Replay</button>'); $('rp').onclick=()=>{ S.ch=0; hud(); setChapter(true); rig.r=90; rig.phi=.5; intro(); };
+$('aboutB').onclick=()=>{$('about').classList.add('on');$('aboutX').focus()}; $('aboutX').onclick=()=>$('about').classList.remove('on'); addEventListener('keydown',e=>{if(e.key==='Escape')$('about').classList.remove('on')});
+$('howB').onclick=()=>$('how').classList.add('on'); $('howX').onclick=()=>$('how').classList.remove('on');
+addEventListener('keydown',e=>{ if(/INPUT|SELECT/.test(e.target.tagName))return; if(e.key==='ArrowRight')go(S.ch+1); if(e.key==='ArrowLeft')go(S.ch-1); if(e.key==='Escape'){$('how').classList.remove('on');S.sel=null;card(null);hud()} });
+let ftm=0; function flash(m){ clearTimeout(ftm); $('fk').textContent=m[0]; $('ft').textContent=m[1]; $('flash').classList.add('on'); ftm=setTimeout(()=>$('flash').classList.remove('on'),2400); }
+let itm=[], hlEnd=0; function intro(){ itm.forEach(clearTimeout); itm=[]; hlEnd=performance.now()+6600; [[.6,['The blocks',`${SDL.length} of them: every product at every discount`]],[2.2,['Below the floor',`${bySub[0].name} at big discounts lose the most`]],[4,['What’s left',`Superstore keeps ${money(TOT.profit)}`]]].forEach(([s,m])=>itm.push(setTimeout(()=>{if(S.ch===0)flash(m)},s*1000))); }
+$("hlB").onclick=intro;
+(function hl(){ $("hlB").style.display=(S.ch===0&&performance.now()>hlEnd&&innerWidth>760)?"":"none"; requestAnimationFrame(hl); })();
+/* loop */
+let W=0,Hh=0;
+function resize(){ W=innerWidth;Hh=innerHeight;R.setSize(W,Hh,false);cam.aspect=W/Hh;
+ // shift the world right of the text column on wide screens
+ if(W>=760){ const tl=document.querySelector('.tl').getBoundingClientRect().right; const shift=Math.max(0,(tl+W)/2-W/2-20); cam.setViewOffset(W,Hh,-shift,-Hh*.04,W,Hh); } else cam.clearViewOffset();
+ cam.updateProjectionMatrix(); }
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function update(dt){ t+=dt; idle+=dt; if(!RM&&idle>5) goal.theta+=dt*.04;
+ const k=1-Math.pow(.02,dt); rig.theta+=(goal.theta-rig.theta)*k; rig.phi+=(goal.phi-rig.phi)*k; rig.r+=(goal.r-rig.r)*k; rig.tgt.lerp(goal.tgt,k);
+ cam.position.set(rig.tgt.x+rig.r*Math.sin(rig.phi)*Math.sin(rig.theta),rig.tgt.y+rig.r*Math.cos(rig.phi),rig.tgt.z+rig.r*Math.sin(rig.phi)*Math.cos(rig.theta)); cam.lookAt(rig.tgt);
+ const kk=1-Math.pow(.004,dt);
+ POOL.forEach(b=>{ if(t<b.delay) return; b.x+=(b.tx-b.x)*kk; b.z+=(b.tz-b.z)*kk; b.w+=(b.tw-b.w)*kk; b.h+=(b.th-b.h)*kk;
+  if(!b.item&&b.w<.02){ b.m.visible=false; return } if(b.item&&b.item.w>0) b.m.visible=true;
+  const hh=Math.max(.02,Math.abs(b.h)); b.m.position.set(b.x,b.h>=0?0:-hh,b.z); b.m.scale.set(b.w,hh,b.w);
+  const it=b.item, sel=it&&it.sub!=null&&S.sel===it.sub, dim=S.sel!=null&&!sel&&it&&it.sub!=null, rg=S.ch===4&&it&&it.id[0]==='g'?+it.id[1]:-1, cmpK=S.sel==null&&rg>=0?(rg===S.ra?1:rg===S.rb?2:0):-1, cold=S.sel==null&&it&&(cmpK>=0?cmpK===0:!isHot(it)&&!(CH[S.ch].gainLit&&it.v>=0));
+  b.mat.emissive.copy(sel?C_Y:dim?C_DIM:cold?C_COLD:(b.h>=0?C_G:C_R)); b.mat.emissiveIntensity=sel?1:dim?.4:cold?.32:.95; b.mat.opacity=cold?.55:.95; b.e.material.color.copy(cmpK===1?C_A:cmpK===2?C_B:C_W); b.e.material.opacity=sel?.9:dim?.1:cold?.08:cmpK>0?.95:.5; });
+ placeBeacon(dt);
+ pitLight.intensity=1.2+Math.sin(t*1.3)*.3;
+}
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; update(dt); R.render(scene,cam); placeLabels(); requestAnimationFrame(frame); }
+let last=performance.now();
+window.__advance=s=>{for(let x=0;x<s;x+=1/30)update(1/30);R.render(scene,cam);placeLabels()}; window.__go=go;
+addEventListener('resize',resize);
+hud(); resize(); setChapter(true); intro(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
