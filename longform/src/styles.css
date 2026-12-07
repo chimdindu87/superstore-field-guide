@@ -161,6 +161,9 @@ b, strong { color: var(--ink-h); font-weight: 700; }
 .hero { display: flex; flex-direction: column; gap: 56px; }
 .hero-top { display: flex; flex-wrap: wrap; gap: 40px 48px; align-items: flex-start; justify-content: space-between; }
 .intro { flex: 1 1 100%; margin: 0; max-width: 46rem; font-size: 18px; line-height: 1.65; color: var(--ink-b); }
+.intro { display: grid; }
+.intro > span { grid-area: 1 / 1; }
+.intro-size { visibility: hidden; }
 .hero h1 {
   margin: 0;
   max-width: 12ch;

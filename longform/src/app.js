@@ -406,10 +406,15 @@
           (s === 'All' ? 'Everyone' : esc(s)) + '</button>';
       }).join('') + '</div>';
     var t = D.tot, y0 = D.years[0], y1 = D.years[D.years.length - 1], yp = D.years[D.years.length - 2];
-    var who = S.seg === 'All' ? 'Superstore' : 'Superstore’s ' + S.seg + ' customers';
-    $('#intro').innerHTML = esc(who) + ' bought <b>' + money(t.sales) + '</b> of furniture, office supplies and technology between ' +
-      y0.y + ' and ' + y1.y + '. Most order lines poured profit into the pool. Some drained it back out, usually the ones sold at a deep discount. ' +
-      'This guide follows the profit from the moment it’s earned to the moment it slips away.';
+    var introFor = function (seg) {
+      var who = seg === 'All' ? 'Superstore' : 'Superstore’s ' + seg + ' customers';
+      return esc(who) + ' bought <b>' + money(t.sales) + '</b> of furniture, office supplies and technology between ' +
+        y0.y + ' and ' + y1.y + '. Most order lines poured profit into the pool. Some drained it back out, usually the ones sold at a deep discount. ' +
+        'This guide follows the profit from the moment it’s earned to the moment it slips away.';
+    };
+    // The longest group's wording sits hidden underneath, so the intro keeps one height and the title never moves.
+    var longest = SEGS.reduce(function (a, b) { return b.length > a.length ? b : a; }, 'All');
+    $('#intro').innerHTML = '<span class="intro-size" aria-hidden="true">' + introFor(longest) + '</span><span>' + introFor(S.seg) + '</span>';
     var chg = yp && yp.t.profit ? (y1.t.profit - yp.t.profit) / Math.abs(yp.t.profit) : 0;
     $('#heronum').innerHTML =
       '<span class="label">Profit kept, ' + y0.y + '–' + y1.y + '</span>' +
