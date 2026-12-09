@@ -344,7 +344,7 @@
         '<div class="picker">' +
           '<div class="picker-l">' +
             '<span class="label">Every product</span>' +
-            '<p class="note">Pick a product to highlight it in the leak above. Hover a category name to light up its products.</p>' +
+            '<p class="note">Pick a product to highlight it in the leak above, or hover over a category name to light up all of its products.</p>' +
             '<div class="chips" id="chips" role="group" aria-label="Pick a product"></div>' +
           '</div>' +
           '<div class="sel panel" id="sel"></div>' +
@@ -564,17 +564,18 @@
     var Y = D.years, last = Y[Y.length - 1], prev = Y[Y.length - 2], first = Y[0];
     var lm = last.months.map(function (v, i) { return { i: i, v: v }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
     var lmo = lm.map(function (m) { return m.i; }).sort(function (a, b) { return a - b; }).map(function (i) { return MONTHS_LONG[i]; });
-    $('#lede-growth').innerHTML = 'Superstore kept <b>' + money(last.t.profit) + '</b> in ' + last.y + ', ' +
-      sig(last.t.profit - prev.t.profit, pct(Math.abs((last.t.profit - prev.t.profit) / prev.t.profit))) + ' on ' + prev.y +
-      ' and ' + sig(last.t.profit - first.t.profit, pct(Math.abs((last.t.profit - first.t.profit) / first.t.profit))) + ' on ' + first.y +
-      '. Sales peak late in the year: ' + lmo[0] + ', ' + lmo[1] + ' and ' + lmo[2] + ' were ' + last.y + '’s busiest months.';
+    var dPrev = last.t.profit - prev.t.profit, dFirst = last.t.profit - first.t.profit;
+    $('#lede-growth').innerHTML = 'Superstore kept <b>' + money(last.t.profit) + '</b> in profit in ' + last.y + ', which is ' +
+      sig(dPrev, pct(Math.abs(dPrev / prev.t.profit))) + (dPrev >= 0 ? ' more' : ' less') + ' than in ' + prev.y +
+      ' and ' + sig(dFirst, pct(Math.abs(dFirst / first.t.profit))) + (dFirst >= 0 ? ' more' : ' less') + ' than in ' + first.y +
+      '. Sales peak late in the year, and ' + lmo[0] + ', ' + lmo[1] + ' and ' + lmo[2] + ' were ' + last.y + '’s busiest months.';
     var body = $('#body-growth');
     if (!body.firstChild) {
       body.innerHTML = '<div class="row2"><div class="col-main"><span class="chart-title">Earned and drained each year</span>' +
-        '<p class="note">Green is what each year’s profitable lines earned, red what its losing lines lost.</p>' +
+        '<p class="note">Green shows what each year’s profitable order lines earned, and red shows what its losing lines lost.</p>' +
         '<div class="chart" id="c-years"></div></div>' +
         '<div class="col-side"><span class="chart-title">The busy season: sales by month</span>' +
-        '<p class="note">One line per year. The shaded months are ' + last.y + '’s top three.</p>' +
+        '<p class="note">Each line is one year, and the shaded months are ' + last.y + '’s three busiest.</p>' +
         '<div class="chart" id="c-months"></div></div></div>';
     }
     // main: earned up, drained down
@@ -660,9 +661,9 @@
     var ds = D.discs, deep = ds.filter(function (d) { return d.d > 20; });
     var deepT = tally([].concat.apply([], deep.map(function (d) { return d.rows; })));
     var firstLoss = ds.filter(function (d) { return d.t.profit < 0; })[0];
-    $('#lede-cliff').innerHTML = 'Up to 20% off, every discount level keeps a profit. Past 20% the ground falls away: ' +
-      (firstLoss ? 'from ' + firstLoss.d + '% off, every level loses money, and ' : '') +
-      'lines sold above 20% off lost <b>' + money(-deepT.profit) + '</b>.';
+    $('#lede-cliff').innerHTML = 'Every discount level up to 20% off still makes a profit. Past 20% the ground falls away, ' +
+      (firstLoss ? 'so every level from ' + firstLoss.d + '% off loses money, and ' : 'and ') +
+      'the order lines sold above 20% off lost <b>' + money(-deepT.profit) + '</b> between them.';
     var body = $('#body-cliff');
     if (!body.firstChild) {
       body.innerHTML = '<div class="row2"><div class="col-main"><span class="chart-title">Profit kept at each discount level</span>' +
@@ -671,7 +672,7 @@
         '<input type="range" class="range" id="cap" min="0" max="80" step="5" aria-label="Discount cap, percent"/>' +
         '<button type="button" class="btn icon" data-act="cap" data-v="5" aria-label="Raise cap">+</button></div>' +
         '<span class="ctrl-v" id="cap-v"></span></div>' +
-        '<p class="note">Drag the cap. Every level to its right gets plugged, and the simulator recounts the profit.</p>' +
+        '<p class="note">Drag the cap to plug every discount level to its right, and the simulator recounts the profit.</p>' +
         '<div class="chart" id="c-disc"></div></div>' +
         '<div class="col-side"><div class="sim panel" id="sim"></div></div></div>';
     }
@@ -723,7 +724,7 @@
       verdict = 'Capping at ' + S.cap + '% keeps <b>' + money(delta) + '</b> more' + (S.walk ? ', even with ' + S.walk + '% of those shoppers walking away.' : '.') +
         (be < 1 ? ' It still pays off until more than ' + pct(be) + ' of them walk away.' : ' It pays off even if every one of them walks away.');
     } else {
-      verdict = 'With ' + S.walk + '% of those shoppers walking away, the cap costs <b>' + money(-delta) + '</b>. It pays off only while fewer than ' + pct(be) + ' of them leave.';
+      verdict = 'With ' + S.walk + '% of those shoppers walking away, the cap costs <b>' + money(-delta) + '</b>, so it only pays off while fewer than ' + pct(be) + ' of them leave.';
     }
     var earned = D.tot.earned;
     $('#sim').innerHTML =
@@ -740,7 +741,7 @@
       '<input type="range" class="range" id="walk" min="0" max="100" step="5" value="' + S.walk + '" aria-label="Share of capped shoppers who walk away, percent"/>' +
       '<button type="button" class="btn icon" data-act="walk" data-v="5" aria-label="More walk away">+</button></div>' +
       '<span class="small">Orders lost because the deal got smaller.</span></div>' +
-      '<div class="sim-verdict"><p>' + verdict + '</p><span class="small">Assumes each capped order still sells, at the capped price.</span></div>';
+      '<div class="sim-verdict"><p>' + verdict + '</p><span class="small">This assumes each capped order still sells at the capped price.</span></div>';
   }
 
   // ------------------------------------------------------------ chapter 3: products
@@ -748,11 +749,11 @@
     var losers = D.subs.filter(function (s) { return s.t.profit < 0; }).sort(function (a, b) { return a.t.profit - b.t.profit; });
     var worst = D.subs.slice().sort(function (a, b) { return a.t.drained - b.t.drained; })[0];
     $('#lede-products').innerHTML = (losers.length ? esc(losers.map(function (s) { return s.sub; }).join(', ').replace(/, ([^,]*)$/, ' and $1')) +
-      (losers.length > 1 ? ' lose' : ' loses') + ' more than ' + (losers.length > 1 ? 'they earn' : 'it earns') + '. ' : 'Every product keeps a profit overall. ') +
-      'The biggest single leak is <b>' + esc(worst.sub) + '</b>, which drained <b>' + money(-worst.t.drained) + '</b>.';
+      (losers.length > 1 ? ' lose' : ' loses') + ' more money than ' + (losers.length > 1 ? 'they earn' : 'it earns') + '. ' : 'Every product keeps a profit overall. ') +
+      'The biggest single leak is <b>' + esc(worst.sub) + '</b>, and it drained <b>' + money(-worst.t.drained) + '</b> on its own.';
     var body = $('#body-products');
     body.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px">' +
-      '<p class="note">Pick a product to highlight it in the leak above. Hover a category name to light up its products.</p>' +
+      '<p class="note">Pick a product to highlight it in the leak above, or hover over a category name to light up all of its products.</p>' +
       '<div class="cats">' + CATS.map(function (c) {
         return '<span class="grp" role="button" tabindex="0" data-catlabel="' + esc(c) + '"><span>' + esc(c) + '</span></span>';
       }).join('') + '</div><div class="chart" id="c-subs"></div></div>';
@@ -782,13 +783,13 @@
   function renderRegions() {
     var R = D.regions.slice().sort(function (a, b) { return a.t.margin - b.t.margin; });
     var lo = R[0], hi = R[R.length - 1];
-    $('#lede-regions').innerHTML = '<b>' + esc(lo.reg) + '</b> keeps ' + cents(lo.t.margin) + ' of every sales dollar. <b>' + esc(hi.reg) + '</b> keeps ' +
-      cents(hi.t.margin) + '. Same products and prices. The gap is what drains away.';
+    $('#lede-regions').innerHTML = '<b>' + esc(lo.reg) + '</b> keeps ' + cents(lo.t.margin) + ' of every sales dollar while <b>' + esc(hi.reg) + '</b> keeps ' +
+      cents(hi.t.margin) + ', even though both sell the same products at the same prices. That gap is the profit ' + esc(lo.reg) + ' lets drain away.';
     var body = $('#body-regions');
     var pw = Math.max(120, Math.min(260, ((body.clientWidth || 900) - 48) / (window.innerWidth <= 720 ? 2 : 4) - 36));
     var reg = D.regions.filter(function (r) { return r.reg === S.region; })[0];
     body.innerHTML = '<div style="display:flex;flex-direction:column;gap:20px">' +
-      '<p class="note">Pick a region to see its states. Each pool fills to the profit it kept.</p>' +
+      '<p class="note">Pick a region to see its states. Each pool fills up to the profit that region kept.</p>' +
       '<div class="pools">' + D.regions.map(function (r) {
         return '<button type="button" class="pool panel" data-act="region" data-v="' + esc(r.reg) + '" aria-pressed="' + (S.region === r.reg) + '" data-tip="' +
           tipId(function () { return [r.reg, tipRows(r.t)]; }) + '">' +
@@ -842,8 +843,8 @@
     var share = total ? cum[k - 1] / total : 0;
     var losers = cs.filter(function (c) { return c.profit < 0; });
     var lossSum = losers.reduce(function (a, c) { return a + c.profit; }, 0);
-    $('#lede-customers').innerHTML = 'The best <b>' + S.topPct + '%</b> of customers bring in <b>' + pct(share) + '</b> of the profit kept. At the other end, <b>' +
-      int(losers.length) + '</b> of ' + int(N) + ' customers drained more than they added: ' + sig(-1, money(-lossSum)) + ' between them.';
+    $('#lede-customers').innerHTML = 'The best <b>' + S.topPct + '%</b> of customers bring in <b>' + pct(share) + '</b> of the profit Superstore kept. At the other end, <b>' +
+      int(losers.length) + '</b> of ' + int(N) + ' customers drained more than they added, and they cost ' + sig(-1, money(-lossSum)) + ' between them.';
     var body = $('#body-customers');
     if (!body.firstChild) {
       body.innerHTML = '<div class="row2"><div class="col-main"><span class="chart-title">Running share of profit kept, best customers first</span>' +
@@ -851,10 +852,10 @@
         '<button type="button" class="btn icon" data-act="top" data-v="-5" aria-label="Fewer customers">−</button>' +
         '<input type="range" class="range" id="top" min="5" max="60" step="5" aria-label="Top share of customers, percent"/>' +
         '<button type="button" class="btn icon" data-act="top" data-v="5" aria-label="More customers">+</button></div><span class="ctrl-v" id="top-v" style="color:var(--you)"></span></div>' +
-        '<p class="note">The line climbs past 100% because the last customers drain some of it back out. Hover anywhere on it to meet the customers at that rank.</p>' +
+        '<p class="note">The line climbs past 100% because the last customers drain some of the profit back out. Hover anywhere on the line to see the customers at that rank.</p>' +
         '<div class="chart" id="c-pareto"></div></div>' +
         '<div class="col-side"><span class="chart-title">Every customer, best first</span>' +
-        '<p class="note">One dot per customer. Purple rings mark your top group.</p>' +
+        '<p class="note">Each dot is one customer, and the purple rings mark your top group.</p>' +
         '<div class="chart" id="c-dots"></div></div></div>';
     }
     $('#top').value = S.topPct; $('#top-v').textContent = S.topPct + '%';
