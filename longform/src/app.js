@@ -799,18 +799,16 @@
       '<div class="chart" id="c-states"></div></div>' +
       '<div class="col-side"><span class="chart-title">Average discount by state <span style="font-weight:600;color:var(--ink-l)">· peach is past the 20% cliff</span></span><div class="chart" id="c-stdisc"></div></div></div></div>';
     var sts = reg.states, rowH = 24;
-    var box = $('#c-states'), W = box.clientWidth, nameW = 116, H = sts.length * rowH + 26;
+    // Values are labelled on every row, so no axis labels or gridlines: only the zero line.
+    var top = 4, box = $('#c-states'), W = box.clientWidth, nameW = 116, H = sts.length * rowH + top;
     var lo2 = Math.min(0, Math.min.apply(null, sts.map(function (s) { return s.t.profit; })));
     var hi2 = Math.max(0, Math.max.apply(null, sts.map(function (s) { return s.t.profit; })));
     var tk = ticks(lo2, hi2, 4); lo2 = Math.min(lo2, tk[0]); hi2 = Math.max(hi2, tk[tk.length - 1]);
     var iw = W - nameW - 64, sx = function (v) { return nameW + iw * (v - lo2) / (hi2 - lo2); };
     var svg = '', ov = '';
-    tk.forEach(function (v) {
-      svg += '<line x1="' + f1(sx(v)) + '" x2="' + f1(sx(v)) + '" y1="22" y2="' + H + '" stroke="' + (v === 0 ? C.g1 : C.grid) + '"/>';
-      ov += '<span class="olab c" style="left:' + f1(sx(v)) + 'px;top:0">' + money(v) + '</span>';
-    });
+    svg += '<line x1="' + f1(sx(0)) + '" x2="' + f1(sx(0)) + '" y1="0" y2="' + H + '" stroke="' + C.g1 + '"/>';
     sts.forEach(function (s, i) {
-      var yc = 26 + i * rowH + rowH / 2, x = sx(s.t.profit), col = s.t.profit < 0 ? C.loss : C.gain;
+      var yc = top + i * rowH + rowH / 2, x = sx(s.t.profit), col = s.t.profit < 0 ? C.loss : C.gain;
       var id = tipId(function () { return [s.st + ' · ' + reg.reg, tipRows(s.t).concat([['Average discount', pct(s.t.avgDisc)]])]; });
       svg += '<g data-tip="' + id + '"><rect x="0" y="' + (yc - rowH / 2) + '" width="' + W + '" height="' + rowH + '" fill="transparent"/>' +
         '<line x1="' + f1(sx(0)) + '" x2="' + f1(x) + '" y1="' + yc + '" y2="' + yc + '" stroke="' + col + '" stroke-width="' + G.stem + '"/>' +
@@ -824,12 +822,9 @@
     var mxd = Math.max(0.3, Math.max.apply(null, sts.map(function (s) { return s.t.avgDisc; })));
     var x0 = (W2 < 380 ? 0 : 0), iw2 = W2 - 44 - n2, sx2 = function (v) { return x0 + iw2 * v / mxd; };
     var s2 = '', o2 = '';
-    [0, 0.1, 0.2, 0.3].filter(function (v) { return v <= mxd + 1e-9; }).forEach(function (v) {
-      s2 += '<line x1="' + f1(sx2(v)) + '" x2="' + f1(sx2(v)) + '" y1="22" y2="' + H + '" stroke="' + (v === 0 ? C.g1 : C.grid) + '"/>';
-      o2 += '<span class="olab c" style="left:' + f1(sx2(v)) + 'px;top:0">' + pct(v) + '</span>';
-    });
+    s2 += '<line x1="' + f1(sx2(0)) + '" x2="' + f1(sx2(0)) + '" y1="0" y2="' + H + '" stroke="' + C.g1 + '"/>';
     sts.forEach(function (s, i) {
-      var yc = 26 + i * rowH + rowH / 2, x = sx2(s.t.avgDisc), deepish = s.t.avgDisc > 0.2;
+      var yc = top + i * rowH + rowH / 2, x = sx2(s.t.avgDisc), deepish = s.t.avgDisc > 0.2;
       var id = tipId(function () { return [s.st, [['Average discount', pct(s.t.avgDisc)], ['Profit kept', smoney(s.t.profit)], ['Margin', pct(s.t.margin, 1)]]]; });
       s2 += '<g data-tip="' + id + '"><rect x="0" y="' + (yc - rowH / 2) + '" width="' + W2 + '" height="' + rowH + '" fill="transparent"/>' +
         '<line x1="' + f1(sx2(0)) + '" x2="' + f1(x) + '" y1="' + yc + '" y2="' + yc + '" stroke="' + (deepish ? C.time : C.g1) + '" stroke-width="' + G.stem + '"/>' +
