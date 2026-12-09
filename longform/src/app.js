@@ -409,8 +409,8 @@
     var introFor = function (seg) {
       var who = seg === 'All' ? 'Superstore' : 'Superstore’s ' + seg + ' customers';
       return esc(who) + ' bought <b>' + money(t.sales) + '</b> of furniture, office supplies and technology between ' +
-        y0.y + ' and ' + y1.y + '. Most order lines poured profit into the pool. Some drained it back out, usually the ones sold at a deep discount. ' +
-        'This guide follows the profit from the moment it’s earned to the moment it slips away.';
+        y0.y + ' and ' + y1.y + ' so most order lines contributed profit into the pool. Some drained it back out, and these were usually the ones that sold at a deep discount. ' +
+        'This guide follows Superstore’s profit from the moment it’s earned to the moment it slips away.';
     };
     // The longest group's wording sits hidden underneath, so the intro keeps one height and the title never moves.
     var longest = SEGS.reduce(function (a, b) { return b.length > a.length ? b : a; }, 'All');
